@@ -1,0 +1,3412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>燕城市公安总局案卷管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", "SimSun", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+        }
+        body {
+            background-color: #f0f2f5;
+            color: #222;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+        .header {
+            background-color: #0F3875;
+            color: #fff;
+            padding: 0.8rem 1rem;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+        .header h1 {
+            font-size: 1.3rem;
+            margin-bottom: 4px;
+        }
+        .header p {
+            font-size: 0.7rem;
+            opacity: 0.9;
+        }
+        .user-info-bar {
+            background: #e8edf5;
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 1px solid #d0d8e6;
+            font-size: 0.8rem;
+        }
+        .user-role {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .user-badge {
+            background: #0F3875;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        .user-badge.luo {
+            background: #e6a017;
+            color: #2c3e50;
+        }
+        .logout-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .logout-btn,
+        .delete-save-btn {
+            background: #fff;
+            border: 1px solid #0F3875;
+            color: #0F3875;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: 0.2s;
+        }
+        .delete-save-btn {
+            border-color: #b91c1c;
+            color: #b91c1c;
+        }
+        .delete-save-btn:hover {
+            background: #b91c1c;
+            color: #fff;
+        }
+        .main-wrapper {
+            display: flex;
+            max-width: 1400px;
+            margin: 1rem auto;
+            padding: 0 1rem;
+            gap: 1.2rem;
+            transition: all 0.3s ease;
+        }
+        .info-sidebar {
+            width: 260px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            height: fit-content;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+        .info-sidebar.hidden {
+            display: none;
+        }
+        .side-title {
+            background: #234b8e;
+            color: #fff;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            font-weight: bold;
+        }
+        .side-content {
+            padding: 14px;
+            font-size: 0.8rem;
+        }
+        .side-content h4 {
+            margin: 12px 0 6px;
+            color: #0F3875;
+            font-size: 0.85rem;
+        }
+        .side-content ul,
+        .side-content ol {
+            padding-left: 1.2rem;
+        }
+        .side-content li {
+            margin-bottom: 4px;
+        }
+        .right-content {
+            flex: 1;
+            min-width: 0;
+            transition: all 0.3s ease;
+        }
+        .case-list-section {
+            background: #fff;
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+        .case-list-title {
+            font-size: 1rem;
+            color: #0F3875;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e0e6f0;
+        }
+        .case-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+        }
+        .case-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #e2e8f0;
+        }
+        .case-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-color: #0F3875;
+        }
+        .case-card.passed {
+            background: #f0f9f0;
+            border-color: #2e7d32;
+        }
+        .case-card.locked {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: #f5f5f5;
+        }
+        .case-card.locked:hover {
+            transform: none;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+        .case-code {
+            font-size: 0.7rem;
+            color: #888;
+        }
+        .case-name {
+            font-size: 1rem;
+            font-weight: bold;
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .case-desc {
+            font-size: 0.75rem;
+            color: #666;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+        .pass-badge {
+            background: #2e7d32;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.6rem;
+        }
+        .locked-badge {
+            background: #888;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.6rem;
+        }
+        .case-btn {
+            background: #0F3875;
+            color: white;
+            border: none;
+            padding: 5px 14px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+        .case-btn:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+        .completion-badge {
+            font-size: 0.6rem;
+            padding: 2px 10px;
+            border-radius: 20px;
+            background: #e8edf5;
+            color: #0F3875;
+        }
+        .completion-badge.high {
+            background: #d4edda;
+            color: #155724;
+        }
+        .completion-badge.mid {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .completion-badge.low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .investigation-area {
+            display: none;
+            background: #fff;
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+            width: 100%;
+        }
+        .investigation-layout {
+            display: flex;
+            gap: 1.2rem;
+        }
+        .nav-sidebar {
+            width: 180px;
+            background: #f8fafc;
+            border-radius: 12px;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 1px solid #e2e8f0;
+        }
+        .nav-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e8edf5;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.85rem;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nav-item:hover {
+            background: #eef2ff;
+        }
+        .nav-item.active {
+            background: #0F3875;
+            color: white;
+        }
+        .investigation-content {
+            flex: 1;
+            min-width: 0;
+        }
+        .back-to-list-btn {
+            background: #eef2f7;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            color: #0F3875;
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+        .back-to-list-btn:hover {
+            background: #dce3ec;
+        }
+        .module-container {
+            display: none;
+        }
+        .module-container.active {
+            display: block;
+        }
+        .case-detail-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+        .case-detail-card h3 {
+            color: #0F3875;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            font-size: 0.8rem;
+        }
+        .detail-full {
+            grid-column: 1 / -1;
+        }
+        .progress-container {
+            margin: 12px 0 8px 0;
+            background: #e9ecef;
+            border-radius: 20px;
+            height: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        .progress-bar {
+            height: 100%;
+            background: #0F3875;
+            border-radius: 20px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+        .progress-text {
+            font-size: 0.7rem;
+            color: #555;
+            text-align: right;
+            margin-top: 2px;
+        }
+        .search-unlock {
+            background: linear-gradient(135deg, #f0f6ff 0%, #ffffff 100%);
+            border: 1px solid #cbdff2;
+            border-radius: 16px;
+            padding: 16px;
+        }
+        .search-unlock h3 {
+            color: #0F3875;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+        }
+        .search-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .search-box input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #bdc9db;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            min-width: 120px;
+        }
+        .search-box button {
+            background: #0F3875;
+            color: white;
+            border: none;
+            padding: 0 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+        .unlock-result {
+            background: #fff;
+            border-radius: 14px;
+            padding: 12px;
+            margin-top: 12px;
+            border-left: 4px solid #0F3875;
+        }
+        .keyword-badge {
+            display: inline-block;
+            background: #eef2ff;
+            color: #0F3875;
+            padding: 3px 10px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+        }
+        .history-keyword {
+            background: #eef2ff;
+            padding: 5px 12px;
+            margin: 0 6px 6px 0;
+            border-radius: 30px;
+            display: inline-block;
+            font-size: 0.75rem;
+            cursor: pointer;
+            border: 1px solid #cbdff2;
+            position: relative;
+        }
+        .history-keyword .link-btn {
+            background: #0F3875;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 1px 10px;
+            font-size: 0.6rem;
+            cursor: pointer;
+            margin-left: 4px;
+        }
+        .history-keyword .link-btn:hover {
+            background: #1a488c;
+        }
+        .history-keyword:hover {
+            background: #e8edf5;
+        }
+        .unlocked-detail-area {
+            margin-top: 12px;
+            padding: 10px;
+            background: #f0f4fa;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            border-left: 3px solid #0F3875;
+            display: none;
+        }
+        .unlocked-detail-area .detail-link-btn {
+            background: #0F3875;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 4px 14px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+        .unlocked-detail-area .detail-link-btn:hover {
+            background: #1a488c;
+        }
+        .unlocked-detail-area .bold-keyword {
+            font-weight: 700;
+            color: #0F3875;
+        }
+        .character-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .character-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: #fff;
+            border: 1px solid #e8edf5;
+            border-radius: 12px;
+            transition: 0.2s;
+        }
+        .character-item:hover {
+            background: #f8fafe;
+            border-color: #cbdff2;
+        }
+        .character-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+        .character-avatar {
+            width: 40px;
+            height: 40px;
+            background: #0F3875;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: white;
+            flex-shrink: 0;
+        }
+        .character-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #2c3e50;
+            word-break: break-word;
+        }
+        .chat-btn {
+            background: #0F3875;
+            color: white;
+            border: none;
+            padding: 5px 14px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+        .chat-btn:hover {
+            background: #1a488c;
+        }
+        .empty-list {
+            text-align: center;
+            padding: 40px;
+            color: #8ba0bc;
+            font-size: 0.8rem;
+        }
+        .quiz-item {
+            margin-bottom: 20px;
+            padding: 14px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+        .quiz-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .quiz-options label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .quiz-options label.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .quiz-options input[type="radio"]:disabled {
+            cursor: not-allowed;
+        }
+        .primary-btn {
+            background: #0F3875;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+        .primary-btn:disabled {
+            background: #9aaebf;
+            cursor: not-allowed;
+        }
+        .feedback {
+            margin-top: 10px;
+            font-size: 0.75rem;
+            padding: 8px 12px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+        .quiz-locked-msg {
+            padding: 30px 20px;
+            text-align: center;
+            color: #888;
+            font-size: 0.9rem;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px dashed #ccc;
+        }
+        .quiz-locked-msg .count {
+            color: #0F3875;
+            font-weight: bold;
+        }
+        .unlock-banner {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0F3875;
+            color: #fff;
+            padding: 12px 28px;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+            z-index: 5000;
+            opacity: 0;
+            transition: opacity 0.4s ease, top 0.4s ease;
+            pointer-events: none;
+            text-align: center;
+        }
+        .unlock-banner.show {
+            opacity: 1;
+            top: 90px;
+        }
+        .character-dialog-mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 16px;
+        }
+        .character-dialog {
+            width: 90%;
+            max-width: 500px;
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            max-height: 80vh;
+        }
+        .character-dialog-header {
+            background: #0F3875;
+            color: #fff;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .character-dialog-header h3 {
+            font-size: 1rem;
+        }
+        .character-dialog-close {
+            cursor: pointer;
+            font-size: 24px;
+        }
+        .character-dialog-messages {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            min-height: 200px;
+            max-height: 300px;
+        }
+        .character-message {
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+        .character-message.user {
+            align-items: flex-end;
+        }
+        .character-message.user .message-text {
+            background: #0F3875;
+            color: white;
+            border-radius: 18px 18px 4px 18px;
+        }
+        .character-message.character .message-text {
+            background: #e9ecef;
+            color: #333;
+            border-radius: 18px 18px 18px 4px;
+        }
+        .message-text {
+            max-width: 80%;
+            padding: 8px 14px;
+            font-size: 0.8rem;
+        }
+        .character-dialog-input {
+            display: flex;
+            flex-direction: column;
+            padding: 12px;
+            border-top: 1px solid #ddd;
+            background: #fff;
+        }
+        .keyword-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 5px;
+            min-height: 40px;
+        }
+        .keyword-btn {
+            background: #eef2ff;
+            border: 1px solid #cbdff2;
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #0F3875;
+        }
+        .keyword-btn:hover {
+            background: #0F3875;
+            color: white;
+        }
+        .no-keyword-msg {
+            font-size: 0.75rem;
+            color: #8ba0bc;
+            padding: 6px 0;
+        }
+        .sms-float {
+            position: fixed;
+            bottom: 70px;
+            right: 12px;
+            width: 320px;
+            height: 450px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .sms-header {
+            background: #1a3c5e;
+            color: white;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: move;
+        }
+        .sms-header h4 {
+            font-size: 0.85rem;
+        }
+        .sms-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+        .sms-contacts {
+            display: flex;
+            height: 100%;
+            overflow: hidden;
+        }
+        .contact-list {
+            width: 80px;
+            background: #f0f2f5;
+            border-right: 1px solid #ddd;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+        .contact-item {
+            position: relative;
+            padding: 10px 4px;
+            text-align: center;
+            cursor: pointer;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 0.6rem;
+        }
+        .contact-item.active {
+            background: #0F3875;
+            color: white;
+        }
+        .unread-badge {
+            position: absolute;
+            top: 5px;
+            right: 4px;
+            background: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            padding: 1px 5px;
+            font-size: 0.55rem;
+            min-width: 16px;
+            text-align: center;
+        }
+        .contact-name {
+            font-size: 0.6rem;
+            word-break: break-all;
+        }
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            overflow: hidden;
+        }
+        .chat-header {
+            padding: 8px 10px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #ddd;
+            font-weight: bold;
+            font-size: 0.75rem;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .message-bubble {
+            max-width: 85%;
+            padding: 6px 10px;
+            border-radius: 14px;
+            font-size: 0.7rem;
+            background: #e9ecef;
+            align-self: flex-start;
+        }
+        .message-bubble.self {
+            background: #0F3875;
+            color: white;
+            align-self: flex-end;
+        }
+        .chat-input-area {
+            display: flex;
+            padding: 8px;
+            border-top: 1px solid #ddd;
+            gap: 6px;
+        }
+        .chat-input-area input {
+            flex: 1;
+            padding: 6px 10px;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+            font-size: 0.7rem;
+            min-width: 0;
+        }
+        .chat-input-area button {
+            background: #0F3875;
+            color: white;
+            border: none;
+            padding: 0 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            white-space: nowrap;
+        }
+        .open-sms-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: #0F3875;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 1001;
+            transition: 0.2s;
+        }
+        .open-sms-btn:hover {
+            transform: scale(1.05);
+            background: #1a488c;
+        }
+        .open-sms-btn span {
+            font-size: 1.5rem;
+            color: white;
+        }
+        .open-sms-btn .global-unread-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.6rem;
+            min-width: 18px;
+            text-align: center;
+        }
+        .login-wrap {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #0F3875;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            padding: 20px;
+        }
+        .login-box {
+            background: #fff;
+            width: 100%;
+            max-width: 360px;
+            padding: 30px 24px;
+            border-radius: 28px;
+        }
+        .login-title {
+            text-align: center;
+            font-size: 1.3rem;
+            color: #0F3875;
+            margin-bottom: 24px;
+        }
+        .login-item {
+            margin-bottom: 16px;
+        }
+        .login-item input {
+            width: 100%;
+            height: 44px;
+            padding: 0 14px;
+            border: 1px solid #ccc;
+            border-radius: 30px;
+        }
+        .login-btn {
+            width: 100%;
+            height: 44px;
+            background: #0F3875;
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+        .login-error {
+            color: #c00;
+            text-align: center;
+            margin-top: 8px;
+            display: none;
+            font-size: 0.8rem;
+        }
+        .main-system {
+            display: none;
+        }
+        .interact-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            padding: 16px;
+        }
+        .interact-modal.active {
+            display: flex;
+        }
+        .interact-modal .modal-box {
+            background: #fff;
+            border-radius: 20px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 24px;
+            position: relative;
+        }
+        .interact-modal .modal-close {
+            position: sticky;
+            top: 0;
+            float: right;
+            font-size: 28px;
+            cursor: pointer;
+            color: #888;
+            background: #fff;
+            padding: 0 8px;
+            z-index: 1;
+        }
+        .interact-modal .modal-close:hover {
+            color: #222;
+        }
+        .interact-modal h2 {
+            color: #0F3875;
+            margin-bottom: 16px;
+            font-size: 1.2rem;
+        }
+        .interact-modal .tab-bar {
+            display: flex;
+            gap: 8px;
+            border-bottom: 2px solid #e2e8f0;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .interact-modal .tab-bar .tab {
+            padding: 8px 16px;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            font-size: 0.8rem;
+            color: #555;
+        }
+        .interact-modal .tab-bar .tab.active {
+            background: #0F3875;
+            color: #fff;
+        }
+        .interact-modal .tab-content {
+            display: none;
+            font-size: 0.85rem;
+            line-height: 1.7;
+        }
+        .interact-modal .tab-content.active {
+            display: block;
+        }
+        .floorplan {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 12px 0;
+        }
+        .floorplan .room {
+            background: #e8edf5;
+            border-radius: 8px;
+            padding: 16px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 2px solid transparent;
+            font-size: 0.8rem;
+            min-height: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .floorplan .room:hover {
+            border-color: #0F3875;
+            background: #dce3ec;
+        }
+        .floorplan .room .room-label {
+            font-weight: bold;
+            display: block;
+        }
+        .floorplan .room .room-desc {
+            display: none;
+            font-size: 0.7rem;
+            color: #555;
+            margin-top: 4px;
+        }
+        .floorplan .room.active .room-desc {
+            display: block;
+        }
+        .floorplan .room.active {
+            border-color: #0F3875;
+            background: #f0f6ff;
+        }
+        .diary-container {
+            background: #fdf6e3;
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 200px;
+            border: 1px solid #d4c9a8;
+            font-family: "KaiTi", "楷体", serif;
+            position: relative;
+        }
+        .diary-container .diary-page {
+            font-size: 0.95rem;
+            line-height: 2;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .diary-container .diary-page .diary-date {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .diary-container .diary-page .diary-body {
+            display: block;
+            padding-left: 0;
+        }
+        .diary-container .diary-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+        }
+        .diary-container .diary-nav button {
+            background: #0F3875;
+            color: #fff;
+            border: none;
+            padding: 6px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .diary-container .diary-nav button:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+        .diary-container .diary-nav span {
+            font-size: 0.8rem;
+            color: #555;
+        }
+        .student-search {
+            display: flex;
+            gap: 10px;
+            margin: 12px 0;
+            flex-wrap: wrap;
+        }
+        .student-search input {
+            flex: 1;
+            padding: 8px 14px;
+            border: 1px solid #bdc9db;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            min-width: 120px;
+        }
+        .student-search button {
+            background: #0F3875;
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .student-search button:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+        .student-result {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 12px;
+            border-left: 4px solid #0F3875;
+            display: none;
+        }
+        .student-result .label {
+            font-weight: bold;
+            color: #0F3875;
+        }
+        .login-prompt {
+            background: #fff3cd;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 4px solid #ffc107;
+            font-size: 0.85rem;
+        }
+        .login-prompt .login-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        .login-prompt .login-form input {
+            padding: 6px 12px;
+            border: 1px solid #bdc9db;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            flex: 1;
+            min-width: 80px;
+        }
+        .login-prompt .login-form button {
+            background: #0F3875;
+            color: #fff;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .login-prompt .login-error {
+            color: #c00;
+            font-size: 0.75rem;
+            margin-top: 4px;
+            display: none;
+        }
+        @media (max-width: 768px) {
+            .main-wrapper {
+                flex-direction: column;
+                padding: 0 0.8rem;
+            }
+            .info-sidebar {
+                width: 100%;
+                order: 1;
+                margin-bottom: 1rem;
+            }
+            .right-content {
+                order: 2;
+            }
+            .case-grid {
+                grid-template-columns: 1fr;
+            }
+            .investigation-layout {
+                flex-direction: column;
+            }
+            .nav-sidebar {
+                width: 100%;
+                display: flex;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+            .nav-item {
+                white-space: nowrap;
+                flex-shrink: 0;
+                font-size: 0.75rem;
+                padding: 10px 12px;
+            }
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+            .sms-float {
+                width: 290px;
+                height: 400px;
+                bottom: 70px;
+                right: 8px;
+            }
+            .contact-list {
+                width: 70px;
+            }
+            .contact-item {
+                padding: 8px 2px;
+                font-size: 0.55rem;
+            }
+            .contact-name {
+                font-size: 0.55rem;
+            }
+            .chat-input-area button {
+                padding: 0 8px;
+                font-size: 0.65rem;
+            }
+            .open-sms-btn {
+                width: 45px;
+                height: 45px;
+                bottom: 15px;
+                right: 15px;
+            }
+            .character-item {
+                flex-direction: row;
+                gap: 8px;
+                padding: 8px 12px;
+            }
+            .character-info {
+                gap: 8px;
+            }
+            .character-avatar {
+                width: 34px;
+                height: 34px;
+                font-size: 0.85rem;
+            }
+            .character-name {
+                font-size: 0.8rem;
+            }
+            .chat-btn {
+                font-size: 0.6rem;
+                padding: 4px 10px;
+            }
+            .floorplan {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .interact-modal .modal-box {
+                padding: 16px;
+                max-width: 100%;
+                margin: 10px;
+            }
+            .login-prompt .login-form input {
+                font-size: 0.7rem;
+                padding: 4px 10px;
+            }
+            .login-prompt .login-form button {
+                font-size: 0.7rem;
+                padding: 4px 12px;
+            }
+            .search-box input {
+                min-width: 100px;
+                font-size: 0.8rem;
+                padding: 8px 12px;
+            }
+            .search-box button {
+                font-size: 0.75rem;
+                padding: 0 14px;
+            }
+            .character-dialog {
+                max-width: 100%;
+                margin: 10px;
+            }
+            .character-dialog-messages {
+                min-height: 150px;
+                max-height: 250px;
+            }
+            .keyword-btn {
+                font-size: 0.65rem;
+                padding: 4px 10px;
+            }
+            .unlocked-detail-area {
+                font-size: 0.7rem;
+                padding: 8px;
+            }
+            .diary-container {
+                padding: 12px;
+                min-height: 150px;
+            }
+            .diary-container .diary-page {
+                font-size: 0.85rem;
+            }
+            .diary-container .diary-nav button {
+                font-size: 0.7rem;
+                padding: 4px 12px;
+            }
+            .student-search input {
+                font-size: 0.75rem;
+                padding: 6px 10px;
+                min-width: 80px;
+            }
+            .student-search button {
+                font-size: 0.75rem;
+                padding: 6px 14px;
+            }
+            .interact-modal .tab-bar .tab {
+                font-size: 0.7rem;
+                padding: 6px 10px;
+            }
+            .unlock-banner {
+                top: 60px;
+                font-size: 0.8rem;
+                padding: 10px 20px;
+                max-width: 90%;
+            }
+            .unlock-banner.show {
+                top: 70px;
+            }
+        }
+        @media (max-width: 480px) {
+            .floorplan {
+                grid-template-columns: 1fr 1fr;
+            }
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+            .sms-float {
+                width: 260px;
+                height: 380px;
+                right: 4px;
+                bottom: 65px;
+            }
+            .contact-list {
+                width: 60px;
+            }
+            .contact-item {
+                padding: 6px 2px;
+                font-size: 0.5rem;
+            }
+            .contact-name {
+                font-size: 0.5rem;
+            }
+            .chat-input-area input {
+                font-size: 0.6rem;
+                padding: 4px 8px;
+            }
+            .chat-input-area button {
+                font-size: 0.6rem;
+                padding: 0 6px;
+            }
+            .character-item {
+                flex-wrap: nowrap;
+                gap: 6px;
+                padding: 6px 10px;
+            }
+            .character-info {
+                flex: 1;
+                min-width: 60px;
+            }
+            .character-avatar {
+                width: 30px;
+                height: 30px;
+                font-size: 0.75rem;
+            }
+            .character-name {
+                font-size: 0.75rem;
+            }
+            .chat-btn {
+                font-size: 0.55rem;
+                padding: 3px 8px;
+            }
+            .interact-modal .tab-bar {
+                gap: 4px;
+            }
+            .interact-modal .tab-bar .tab {
+                font-size: 0.6rem;
+                padding: 4px 8px;
+            }
+            .floorplan .room {
+                padding: 10px 6px;
+                font-size: 0.7rem;
+                min-height: 50px;
+            }
+            .floorplan .room .room-desc {
+                font-size: 0.6rem;
+            }
+            .search-box input {
+                font-size: 0.75rem;
+                padding: 6px 10px;
+                min-width: 80px;
+            }
+            .search-box button {
+                font-size: 0.7rem;
+                padding: 0 10px;
+            }
+            .diary-container .diary-page {
+                font-size: 0.8rem;
+                line-height: 1.8;
+            }
+            .interact-modal .modal-box {
+                padding: 12px;
+            }
+            .login-prompt .login-form input {
+                font-size: 0.65rem;
+                padding: 4px 8px;
+                min-width: 60px;
+            }
+            .login-prompt .login-form button {
+                font-size: 0.65rem;
+                padding: 4px 10px;
+            }
+            .student-search input {
+                font-size: 0.7rem;
+                padding: 4px 8px;
+                min-width: 60px;
+            }
+            .student-search button {
+                font-size: 0.7rem;
+                padding: 4px 10px;
+            }
+            .unlock-banner {
+                top: 50px;
+                font-size: 0.7rem;
+                padding: 8px 16px;
+                max-width: 95%;
+            }
+            .unlock-banner.show {
+                top: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-wrap" id="loginWrap">
+    <div class="login-box">
+        <div class="login-title">燕城市公安总局案卷管理系统</div>
+        <div class="login-item"><input type="text" id="username" placeholder="账号"></div>
+        <div class="login-item"><input type="password" id="pwd" placeholder="密码"></div>
+        <div class="login-error" id="loginErr"></div>
+        <button class="login-btn" onclick="login()">登录系统</button>
+        <div style="margin-top:15px;font-size:0.7rem;text-align:center;color:#4b5563;">
+            账号：正经系统就是要用自己的名字 / 密码：故事的起点
+        </div>
+    </div>
+</div>
+
+<div class="main-system" id="mainSystem">
+    <div class="header">
+        <h1>燕城市公安总局案卷管理系统</h1>
+        <p>本系统为市局专用平台，仅限专网访问，严禁外泄案件信息与内部资料</p>
+    </div>
+
+    <div class="user-info-bar" id="userInfoBar">
+        <div class="user-role">
+            <span>当前登录：</span>
+            <span class="user-badge" id="userNameDisplay">加载中...</span>
+        </div>
+        <div class="logout-bar">
+            <button class="delete-save-btn" id="deleteAllSaveBtn">删除全部存档</button>
+            <button class="logout-btn" onclick="logout()">退出登录</button>
+        </div>
+    </div>
+
+    <div class="main-wrapper" id="mainWrapper">
+        <div class="info-sidebar" id="infoSidebar">
+            <div class="side-title">刑侦大队工作规范条例</div>
+            <div class="side-content">
+                <p>全体办案人员须严格遵循刑侦办案流程开展工作：</p>
+                <ol>
+                    <li>进入案件列表，选择待办案件</li>
+                    <li>查阅关联卷宗、人员档案，筛查案件线索</li>
+                    <li>整合证据线索，完成案件研判，撰写侦办报告并提交审核</li>
+                </ol>
+                <h4>警务办案纪律</h4>
+                <ul>
+                    <li>严守保密规定，不得泄露案件、卷宗及内部信息</li>
+                    <li>卷宗查阅实行权限管理，无审批不得查阅涉密内容</li>
+                    <li>物证依规封存保管，确保证据合法有效</li>
+                    <li>案情研判以客观证据为依据，禁止主观臆断</li>
+                    <li>发现突发警情、异常线索，第一时间逐级上报</li>
+                </ul>
+                <h4>玩前提示</h4>
+                <ul>
+                    <li>此系统所有内容源自晋江文学城priest原著小说《默读》，为了游戏体验有做修改，请以原文为准，仅供娱乐，切勿当真</li>
+                    <li>所有案件推理联系是基于我本人理解，ooc致歉</li>
+                    <li>最后感谢priest女士创作出《默读》，祝读儿开文十周年快乐，舟渡99，也祝大家天天开心</li>
+                    <li>ps:目前只更新到第二案by珍珠落</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="right-content" id="rightContent">
+            <div class="case-list-section" id="caseListSection">
+                <div class="case-list-title">待整理案件列表</div>
+                <div class="case-grid" id="caseGrid"></div>
+            </div>
+
+            <div class="investigation-area" id="investigationArea">
+                <div class="investigation-layout">
+                    <div class="nav-sidebar" id="navSidebar">
+                        <div class="nav-item active" data-module="caseDetail">案件详情</div>
+                        <div class="nav-item" data-module="evidence">物证查询</div>
+                        <div class="nav-item" data-module="character">人物档案</div>
+                        <div class="nav-item" data-module="quiz">结案报告</div>
+                    </div>
+                    <div class="investigation-content">
+                        <button class="back-to-list-btn" id="backToListBtn">← 返回案件列表</button>
+
+                        <div class="module-container active" id="moduleCaseDetail">
+                            <div class="case-detail-card">
+                                <h3>案件详情</h3>
+                                <div class="detail-grid" id="caseDetailGrid"></div>
+                                <div style="margin-top:12px;">
+                                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                                        <span style="font-size:0.75rem;color:#555;">线索收集进度</span>
+                                        <span id="progressText" style="font-size:0.7rem;color:#0F3875;">0 / 0</span>
+                                    </div>
+                                    <div class="progress-container">
+                                        <div class="progress-bar" id="progressBar"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="module-container" id="moduleEvidence">
+                            <div class="search-unlock">
+                                <h3>档案/物证查询</h3>
+                                <div class="search-box">
+                                    <input id="kwInput" placeholder="输入关键词">
+                                    <button id="searchBtn">搜索</button>
+                                </div>
+                                <div id="searchResult"></div>
+                                <div style="margin-top:12px;">
+                                    <div style="font-size:0.75rem; font-weight:600; color:#0F3875;">已解锁物证记录：</div>
+                                    <div id="unlockedHistoryList"></div>
+                                    <div id="unlockedDetailDisplay" class="unlocked-detail-area" style="display:none;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="module-container" id="moduleCharacter">
+                            <h3 style="color:#0F3875; margin-bottom:16px;">已解锁人物</h3>
+                            <div id="characterListContainer" class="character-list">
+                                <div class="empty-list">暂无解锁人物，请在物证查询中搜索相关档案</div>
+                            </div>
+                        </div>
+
+                        <div class="module-container" id="moduleQuiz">
+                            <h3 style="color:#0F3875; margin-bottom:16px;">结案报告</h3>
+                            <div id="quizContainer"></div>
+                            <button class="primary-btn" id="submitQuizBtn" disabled>提交报告</button>
+                            <div id="quizFeedback"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="sms-float" id="smsFloat">
+    <div class="sms-header" id="smsDragHandle">
+        <h4>短信</h4>
+        <button class="sms-close" id="closeSms">✕</button>
+    </div>
+    <div class="sms-contacts">
+        <div class="contact-list" id="contactList">
+            <div class="contact-item active" data-contact="luo"><div class="contact-name">骆闻舟</div></div>
+            <div class="contact-item" data-contact="fei"><div class="contact-name">费渡</div></div>
+            <div class="contact-item" data-contact="tao"><div class="contact-name">陶然</div></div>
+            <div class="contact-item" data-contact="langqiao"><div class="contact-name">郎乔</div></div>
+            <div class="contact-item" data-contact="xiaohaiyang"><div class="contact-name">肖海洋</div></div>
+            <div class="contact-item" data-contact="lang"><div class="contact-name">摸鱼大队</div></div>
+            <div class="contact-item" id="addContactBtn" style="background:#e8edf5;border-bottom:none;padding:8px 6px;cursor:pointer;">
+                <div class="contact-name" style="color:#0F3875;font-weight:bold;">+ 添加</div>
+            </div>
+        </div>
+        <div class="chat-area">
+            <div class="chat-header" id="currentChatName">骆闻舟</div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" placeholder="输入消息...">
+                <button id="sendBtn">发送</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="open-sms-btn" id="openSmsBtn"><span>💬</span></div>
+
+<div class="character-dialog-mask" id="characterDialogMask">
+    <div class="character-dialog">
+        <div class="character-dialog-header">
+            <h3 id="characterDialogTitle">与 对话</h3>
+            <span class="character-dialog-close" onclick="closeCharacterDialog()">×</span>
+        </div>
+        <div class="character-dialog-messages" id="characterDialogMessages"></div>
+        <div class="character-dialog-input">
+            <div class="keyword-buttons" id="keywordButtons"></div>
+            <div style="font-size:0.65rem;color:#8ba0bc;margin-top:6px;text-align:center;">点击上方关键词进行对话</div>
+        </div>
+    </div>
+</div>
+
+<div class="unlock-banner" id="unlockBanner">已解锁人物档案：</div>
+
+<div class="interact-modal" id="jxzModal">
+    <div class="modal-box">
+        <span class="modal-close" onclick="closeModal('jxzModal')">×</span>
+        <h2>锦绣中学官网</h2>
+        <div class="tab-bar" id="jxzTabBar">
+            <span class="tab active" data-tab="jxz-intro">学校简介</span>
+            <span class="tab" data-tab="jxz-admission">招生信息</span>
+            <span class="tab" data-tab="jxz-archive">学生档案</span>
+            <span class="tab" data-tab="jxz-contact">联系管理老师</span>
+        </div>
+        <div class="tab-content active" id="jxz-intro">
+            <p><strong>锦绣中学</strong>成立于1995年，是燕城市最早的私立初中之一。学校实行寄宿制，面向全市招生，以严谨的学风和优质的教学质量著称。</p>
+            <p style="margin-top:8px;">校训：<strong>明德、笃学、求实、创新</strong></p>
+            <p>学校地址：燕城市锦绣路88号</p>
+        </div>
+        <div class="tab-content" id="jxz-admission">
+            <p><strong>招生对象：</strong>全市应届小学毕业生</p>
+            <p><strong>招生计划：</strong>6个班，每班40人</p>
+            <p><strong>报名时间：</strong>每年6月1日-6月30日</p>
+            <p><strong>收费标准：</strong>学费8000元/学期，住宿费1200元/学期</p>
+            <p style="margin-top:8px;color:#888;">* 具体招生政策以当年教育局文件为准</p>
+        </div>
+        <div class="tab-content" id="jxz-archive">
+            <p style="font-size:0.8rem;color:#666;">登录管理员账号可查询学生档案</p>
+            <div class="login-prompt" id="archiveLoginPrompt">
+                <div style="font-weight:600;color:#0F3875;">请先登录</div>
+                <div class="login-form">
+                    <input type="text" id="archiveUser" placeholder="管理员账号">
+                    <input type="password" id="archivePwd" placeholder="密码">
+                    <button onclick="loginArchive()">登录</button>
+                </div>
+                <div class="login-error" id="archiveLoginErr">账号或密码错误</div>
+            </div>
+            <div id="archiveSearchArea" style="display:none;">
+                <div style="color:#2e7d32;font-weight:600;margin-bottom:8px;">已登录，请输入学生姓名查询</div>
+                <div class="student-search">
+                    <input type="text" id="studentSearchInput" placeholder="输入学生姓名（如：许文超、苏筱岚）">
+                    <button onclick="searchStudent()">查询</button>
+                </div>
+                <div class="student-result" id="studentResult"></div>
+            </div>
+        </div>
+        <div class="tab-content" id="jxz-contact">
+            <p><strong>联系管理老师</strong></p>
+            <p>电话：010-8888-6666</p>
+            <p>邮箱：admin@jxz.edu.cn</p>
+            <p style="margin-top:8px;color:#888;">办公时间：周一至周五 8:00-17:00</p>
+        </div>
+    </div>
+</div>
+
+<div class="interact-modal" id="floorplanModal">
+    <div class="modal-box">
+        <span class="modal-close" onclick="closeModal('floorplanModal')">×</span>
+        <h2>向阳小区8号楼3单元201 户型图</h2>
+        <p style="font-size:0.8rem;color:#666;margin-bottom:12px;">点击房间查看详情（同一时间只展开一个）</p>
+        <div class="floorplan" id="floorplanContainer">
+            <div class="room" data-room="客厅"><span class="room-label">客厅</span><span class="room-desc">正中间挂着一面照片墙，照片上的地点疑似滨海附近。房间内检测到大量血迹。</span></div>
+            <div class="room" data-room="厨房"><span class="room-label">厨房</span><span class="room-desc">厨房内发现血迹擦拭痕迹，部分厨具缺失，疑似案发后被人清理过。</span></div>
+            <div class="room" data-room="卧室"><span class="room-label">卧室</span><span class="room-desc">挂着一幅牧羊图，里面装了偷拍照相机。</span></div>
+            <div class="room" data-room="储物间"><span class="room-label">储物间</span><span class="room-desc">紧锁的储物间，里面藏着各种刀具与绳索。</span></div>
+            <div class="room" data-room="南向窗户"><span class="room-label">南向窗户</span><span class="room-desc">贴着一张放大的照片，是20年前吴广川侵犯苏落盏时，许文超所拍。</span></div>
+        </div>
+    </div>
+</div>
+
+<div class="interact-modal" id="diaryModal">
+    <div class="modal-box">
+        <span class="modal-close" onclick="closeModal('diaryModal')">×</span>
+        <h2>骨灰盒日记</h2>
+        <div class="diary-container">
+            <div class="diary-page" id="diaryPage"></div>
+            <div class="diary-nav">
+                <button id="diaryPrev" onclick="diaryPrev()">◀ 上一页</button>
+                <span id="diaryPageInfo">1 / 14</span>
+                <button id="diaryNext" onclick="diaryNext()">下一页 ▶</button>
+            </div>
+        </div>
+        <p style="font-size:0.7rem;color:#888;margin-top:8px;text-align:center;">共14页，最后一页夹有照片</p>
+    </div>
+</div>
+
+<script>
+// ============================================================
+//  第1案数据
+// ============================================================
+const case1Data = {
+    id: 1,
+    name: "花市西区抛尸案",
+    code: "YC-2016-0520",
+    brief: "花市西区南平大道附近一小巷内发现一具死相狰狞的男尸，现场遗留可疑字条...",
+    caseDetails: {
+        time: "2016年5月20日",
+        location: "花市西区南平大道附近",
+        scene: "死者为男性，尸体颈部有沟状凹痕，现场发现可疑字条",
+        reporter: "附近居民",
+        victim: "何忠义，18岁，H省人"
+    },
+    requiredUnlockCount: 23,
+    normalKeywords: {
+        "何忠义": "死者，男性，18岁，H省籍。因母亲王秀娟患病来燕城务工，职业为咖啡店送货员，合租室友为马小伟、赵玉龙。尸检报告显示尸体无吸毒痕迹。",
+        "王秀娟": "女，汉族，48周岁，小学肄业。系受害人何忠义之母。其丈夫于10年前死于意外事故，其本人身患重病，基本无劳动力。",
+        "咖啡店": "经走访死者案发前送货路线，某咖啡店店员反映：死者曾与张东来发生肢体冲突。另据另一店员陈述：案发当日死者曾提及承光公馆。",
+        "新手机": "某品牌最新款机型，价格高昂，据称是死者亲属所赠。",
+        "字条": "据报案人陈述，发现尸体时字条粘附于死者发间，内侧写有钱字，经笔迹鉴定为死者本人书写。",
+        "张东来": "春来集团董事长张春来之子，市局局长张春久之侄，其妹张婷。案发前与死者发生肢体冲突，案发时身处承光公馆，称费渡可为其作证。案发后其车上被举报发现疑似凶器领带。",
+        "马小伟": "死者室友，被举报持有死者新手机，分局认定其有重大作案嫌疑。",
+        "赵玉龙": "死者的合租室友，也是死者同乡，和死者关系很好，案发时有事回老家了。",
+        "张婷": "张东来的妹妹。",
+        "赵浩昌": "原名赵丰年，与死者同乡，张婷男友，燕西政法大学毕业生，现任荣顺律所二级合伙人。案发时身处承光公馆，后返回律所加班。",
+        "费渡": "费氏集团董事长，其母于七年前5月27日自杀身亡，其父于三年前因车祸呈植物人状态。",
+        "风情酒庄": "该处为租用集体用地改建的商务会所，曾违规建设并转售部分小产权房产。赵浩昌于该处设有一地下室，内查获死者旧手机及很多偷盗而来的其他人的物品。",
+        "承光公馆": "私人会所。监控录像显示，疑似死者曾于馆外逗留，随后往公交车站方向离开。",
+        "公交车站": "监控确认承光公馆外逗留者是死者本人，死者随后乘坐34路公交车离开。",
+        "34路公交车监控": "监控显示死者于文昌路站下车。",
+        "荣顺律所": "赵浩昌所在律所，位于燕城市安平区文昌路103号金融中心3层。案发时，赵浩昌曾以加班为由在律所停留至深夜。",
+        "领带": "在张东来车上发现的银灰色条纹领带，经鉴定为疑似凶器。领带上有张东来的指纹和死者的血迹。",
+        "双子大楼跳楼未遂案": "5月24日，520案受害人之母王秀娟，被人诱骗至双子大楼，意图以自杀方式引发社会对520案的关注。作案人提前松动A座顶楼安全护栏，企图制造坠亡事故。幸民警反应迅速，及时将王秀娟救下，现场将嫌疑人赵浩昌抓获。"
+    },
+    secretKeywords: {
+        "举报信": "举报花市区分局局长王洪亮及其下属勾结花市区贩毒团伙从事犯罪活动，举报人署名陈振。",
+        "陈振": "男性，23岁，无证网约车驾驶员。声称其姐陈媛是遭王洪亮贩毒团伙谋害致死。后自行调查，途中潜入王洪亮窝点鸿福大厦，被王洪亮手下黄敬廉注射毒品过敏而死。",
+        "陈媛": "女性，23岁，毕业于燕西政法大学，因司法考试未通过，后从事销售工作。曾有卖淫被捕记录，死因是吸毒过量，生前曾与大学同学崔颖有过联系。",
+        "崔颖": "燕西政法大学研二在读，与陈媛是大学本科同窗。"
+    },
+    characters: [
+        { name: "王秀娟", requireLuo: false, keywords: ["赵浩昌", "赵丰年"] },
+        { name: "张东来", requireLuo: false, keywords: ["肢体冲突", "新手机", "领带", "承光公馆"] },
+        { name: "马小伟", requireLuo: false, keywords: ["何忠义", "案发时间", "新手机"] },
+        { name: "赵玉龙", requireLuo: false, keywords: ["何忠义", "鞋", "新手机"] },
+        { name: "赵浩昌", requireLuo: false, keywords: ["双子大楼跳楼未遂案", "王秀娟", "陈媛", "监控", "风情酒庄", "真相"] },
+        { name: "张婷", requireLuo: false, keywords: ["何忠义"] },
+        { name: "崔颖", requireLuo: false, keywords: ["陈媛"] }
+    ],
+    quiz: {
+        questions: [
+            { text: "现场没有激烈打斗痕迹，可以推理出？", options: ["何忠义和凶手是熟人没有防备", "凶手武力远超何忠义", "何忠义主动求死", "案发地点不是第一杀人现场"], correct: "案发地点不是第一杀人现场" },
+            { text: "何忠义是被谁所杀？", options: ["张东来", "马小伟", "赵玉龙", "赵浩昌"], correct: "赵浩昌" },
+            { text: "何忠义被害当晚是准备去干什么？", options: ["去还钱", "去承光公馆送货", "贩毒", "去敲诈勒索赵浩昌"], correct: "去还钱" },
+            { text: "王洪亮、黄敬廉为何要杀害陈媛？", options: ["陈媛掌握他们包庇罪犯的录像证据", "陈媛欠了巨额赌债不还", "陈媛和王洪亮有私怨", "意外"], correct: "陈媛掌握他们包庇罪犯的录像证据" }
+        ]
+    }
+};
+
+// ============================================================
+//  第2案数据
+// ============================================================
+const case2Data = {
+    id: 2,
+    name: "西山少女失踪案",
+    code: "YC-2016-0727",
+    brief: "校车在从西山返回市区时遭遇绑架，人质获救后一女孩失踪，家属收到含惨叫和铃铛声的U盘...",
+    caseDetails: {
+        time: "2016年7月27日",
+        location: "本市西岭县南部山区",
+        scene: "校车绑架案人质解救成功后发现女孩曲桐失踪，寻找三天无果后，失踪者家属收到含有女孩惨叫声和铃铛声的U盘，因其居住的小区老旧，无有效目击证人与监控。",
+        reporter: "学生家长",
+        victim: "曲桐，11岁"
+    },
+    requiredUnlockCount: 14,
+    normalKeywords: {
+        "曲桐": "女，11岁。在727校车绑架案中协助教师吸引绑匪注意力后趁机脱逃，下落不明。",
+        "U盘": "曲桐失踪三日后，其父母于住宅门前牛奶箱内发现一U盘。内有一段女童惊恐尖叫音频，末尾伴有疑似装满铃铛的铁盒被用力摇动之声，全长不足一分钟。作案手法与二十年前莲花山女孩连环失踪案高度吻合。",
+        "莲花山女孩连环失踪案": "二十年前，燕城市莲花山县六名女孩相继失踪。失踪前均着碎花连衣裙，失踪后家属均曾接获女童哭喊电话。市局成立专案组，因技术条件限制未能取得实质进展。专案组解散后，受害人之一之父郭恒自行追查，怀疑锦绣中学教师吴广川涉案，因证据不足未能立案。郭恒后携刀具找吴广川对质，失手致其死亡。警方在吴广川住所地下室发现第七名失踪者苏筱岚及前六名受害者衣物，衣物上检出与多名受害人血型吻合之血迹。因嫌疑人已死亡，六具尸体至今下落不明。",
+        "郭恒": "男，莲花山县人，前中学教师。其女失踪后办理停薪留职，自行调查。认定吴广川有重大嫌疑，后失手将其致死，以故意杀人罪入狱，经减刑于两年前获释。",
+        "许文超": "男，曾于初二时就读锦绣中学，现为自由摄影师。二十年前曾跟踪吴广川，在此过程中被郭恒发现，后向郭恒提供莲花山案相关线索。",
+        "苏筱岚": "莲花山女孩连环失踪案第七名受害者，系该案唯一幸存者。案发时为锦绣中学初二学生，吴广川为其初一班主任。凶手利用师生关系多次实施诱骗、胁迫及侵犯。案发后身心重创，就读职高后辍学，长期无业，未满二十岁未婚生育。健康状况持续恶化，于两月前病故。其女苏落盏，骨灰寄存在福源纪念堂。",
+        "苏落盏": "苏筱岚之女，与本案有密切关联。",
+        "少年宫女孩失踪案": "7月31日17时许，警方接报一女孩于少年宫附近失踪。据家属陈述，该女童16时30分下课时尚可取得联系，17时许失联。经查，该女孩系被摄影班苏某诱骗至家中。原计划由许文超执行后续处置，因其已被警方监控，未能实施，最终由民警将受害人成功解救。据嫌疑人苏某所述，其系受许文超胁迫实施诱拐。",
+        "苏慧": "女，已故。早年就职单位倒闭后失业，长期无业，染有酒瘾。曾经营一家棋牌室，名下有一辆二手进货车。其女为苏筱岚。",
+        "吴广川": "莲花山女孩连环失踪案真凶，居住于向阳小区。其于再次实施侵犯过程中，被郭恒持刀捅伤致死。死时三十六岁，离异，独居。系锦绣中学教师，莲花山女孩连环失踪案案发时，其恰好在锦绣中学前往莲花山地区的招生团队中。",
+        "向阳小区8号楼3单元201": "许文超初中时家庭住址。原房主在国外，车位上有一辆SUV。",
+        "骨灰盒": "里边藏着苏筱岚少年时的日记。",
+        "锦绣中学": "当年最早的私立初中，寄宿制，面向全市招生，学费高，教学质量好。",
+        "SUV": "该车登记车主系一名与本案无关的老年男性，其与苏筱岚存在违法私自租赁个人车牌的行为。据路网监控数据显示，曲桐家属收到U盘录音的前一日，该车由南机场高速驶出，转入燕港高速，行驶约两小时后驶入国道，继续行驶约半小时后驶出监控覆盖范围。次日，该车沿原路返回，全程未进入加油站。驶离国道区域附近分布有若干自然村、海滨疗养院、农家乐及油画村。"
+    },
+    secretKeywords: {},
+    characters: [
+        { name: "郭恒", requireLuo: false, keywords: ["莲花山女孩连环失踪案", "曲桐", "吴广川"] },
+        { name: "许文超", requireLuo: false, keywords: ["苏筱岚", "吴广川", "727校车绑架案", "少年宫女孩失踪案", "向阳小区", "苏落盏"] },
+        { name: "苏落盏", requireLuo: false, keywords: ["少年宫女孩失踪案", "签名", "吴广川", "许文超", "录音"] }
+    ],
+    quiz: {
+        questions: [
+            { text: "当年杀死郭菲的究竟是谁？", options: ["吴广川", "郭恒", "苏筱岚", "苏落盏"], correct: "吴广川" },
+            { text: "许文超明知苏家母女犯下连环命案，二十余年持续包庇，主要原因是？", options: ["被苏家抓住把柄胁迫", "本身的变态心理", "收受巨额钱财", "苏筱岚威胁他"], correct: "本身的变态心理" },
+            { text: "为什么吴广川死后，苏家人继续的拐卖行为迟迟没有人发现？", options: ["受害者家属全都没有报案", "缺少了关键一环导致案件与普通儿童走失案混在一起", "失踪地点跨不同辖区", "警方人手不足无暇顾及"], correct: "缺少了关键一环导致案件与普通儿童走失案混在一起" },
+            { text: "苏家人的抛尸地在何处？", options: ["苏慧的棋牌室下面", "抛尸入海", "莲花山附近", "滨海"], correct: "滨海" }
+        ]
+    },
+    interactLinks: {
+        "锦绣中学": "jxz",
+        "向阳小区8号楼3单元201": "floorplan",
+        "骨灰盒": "diary"
+    }
+};
+
+// ============================================================
+//  第1案对话配置
+// ============================================================
+const case1Replies = {
+    "王秀娟": {
+        "赵浩昌": [
+            "当天晚上把我接走的人，眼睛前盖了个黑黑的东西，嘴也被口罩遮住了，头上的头发也不太像，衣服也换过，我不太确定。",
+            "不过这个看起来很像当年我们村里一个叫赵丰年的男孩，这变化也太大了，我都快认不出来了。"
+        ],
+        "赵丰年": [
+            "他没得回，家里没人了。",
+            "他家里爹是瘸子，娘是哑巴，除了他，还有两个妹妹，一个弟弟。有一年冬天，大半夜里，村里有个傻子没去处，一不留神把他们家门口那棵大树烧着了，大家都睡觉呢，谁也没注意，傻子也不晓事，不知道求救。着火的大树中间烧断了，当时就倒下，把房子压垮了。一家老小，除了老大丰年当时不在家，逃过一劫，全死了，太惨了。"
+        ]
+    },
+    "张东来": {
+        "肢体冲突": [
+            "我那天喝了点酒，看见有个社会青年纠缠我妹妹，以为是流氓，一时冲动，过去把人打了。",
+            "我可能打过这屌丝，所以呢？我打过的人多了，但这真的跟我没关系。不信你问费渡，我那天是不是跟他在一块来着。"
+        ],
+        "新手机": "我没有给谁赔过礼，也没有送过谁手机。",
+        "领带": "有啊，我妹妹张婷送的。好像承光公馆聚会那天，我白天上班的时候还带了，晚上为了参加活动，在公司换的衣服旧行套都丢在那儿了，也不知道还在不在。",
+        "承光公馆": "啊，我那一晚上都在，费渡也在呢。"
+    },
+    "马小伟": {
+        "何忠义": "何忠义是H省人，跟我们另一个室友是同乡，忠义哥他们老家好像更偏一点。他是去年才来的，人挺好的，挺外向，平时跟我们一起住也勤快，经常打扫卫生，没有跟谁结过仇。",
+        "案发时间": [
+            "在家……看电视，一个人。",
+            "何忠义昨天下班以后回来换了身衣服就走了，赵哥就是忠义他同乡，前几天回老家奔丧了。还有几个工友找人打牌去了，就剩好我一个人，但不，不是我！",
+            "9:15的时候，我听见楼下有人吵起来了，声音有点耳熟，就想下楼看看。",
+            "但我什么都没看见，连个鬼影都没有，好像刚才听见的都是幻觉，路，路灯还坏了，我……"
+        ],
+        "新手机": "捡的，昨天晚上9:15前后，听见争吵声，下楼查看的时候捡的。"
+    },
+    "赵玉龙": {
+        "何忠义": [
+            "忠义是个规矩孩子，平时踏踏实实上班攒钱，说是要拿回家给他妈看病。",
+            "唉，怎么偏偏是他出事呢，您二位想问什么，只要我知道的，肯定不隐瞒。"
+        ],
+        "鞋": [
+            "是我的，他……他是穿着这双鞋走的吗？",
+            "他借这双鞋说是要去个挺高级的地方见人，叫……叫什么？承光大厦还是别墅？",
+            "但他也没跟我说去见谁，那孩子主意很正，嘴也严。"
+        ],
+        "新手机": [
+            "啊，是有一个，那部白的吧，他平时都不舍得用，用的还是以前那个旧的。",
+            "他刚开始说是什么同乡送的，我当时就觉得奇怪，留了个心眼，他在这地没什么熟人，我怕他缺心少肺的，再遇上什么坏人。",
+            "后来我不依不饶的追问了好久，他才给我说是有一天送货的时候跟人发生了一点冲突，这是对方给的赔偿。"
+        ]
+    },
+    "赵浩昌": {
+        "双子大楼跳楼未遂案": "我已经说过了，我并不知道有人刚好要在那天晚上，而且刚好要在那个地方跳楼，你说我破坏公共设施，危害公共安全，ok，我承认我道歉。",
+        "王秀娟": "是又怎样呢？原来你们是有编制的居委会，难怪那么多大案要案都不了了之。",
+        "陈媛": [
+            "有，我确实看了那段视频，真是让人毛骨悚然，但是我该往哪儿举报呢？我们小老百姓能力有限，只能明哲保身，这有什么不对吗？",
+            "我去实地调查过，但没敢深入。因为有一次假装开车经过的时候，被几个疑似毒贩子的人盯了很久。我意识到这是件很危险的事，所以我也警告崔颖，让她不要说出去。"
+        ],
+        "监控": [
+            "他在文昌路口下车，然后呢？下车以后到他被杀害的过程中间发生了什么，你根本不知道，对不对？",
+            "你们什么也没有，一个前不着村后不着店的监控镜头，就想诈我投案自首。唉，我给你们一个忠告，不是所有人都会被你们那一套老掉牙的刑讯手段审出什么的，别太自以为是了。"
+        ],
+        "风情酒庄": "这算什么证据确凿，你们拍到我杀人了？那手机上查出我的指纹、我的DNA了？张东来的指纹清清楚楚地印在领带上，那不是直接证据。就因为他们家有钱，伪造证据，栽赃嫁祸，这不是你们警察的专业吗？谁知道那手机是不是你们……",
+        "真相": [
+            "慢着，我是……我是正当防卫。",
+            "去年年底，我在东区见客户，散场后在附近找出租的时候被何忠义跟踪了，他认出了我，跟我要钱，敲诈要10万。他说他见过我女朋友，威胁我说，如果我不给他钱，他就要把我家的遗传病史和那场大火所谓的真相——也就是我放火烧死了我家人——告诉张婷。",
+            "我想息事宁人，拿了10万现金给他，只求他不要在别人面前提起我，可他还是不满意，几次三番，纠缠不休。",
+            "我应当年导师的邀请回母校带一个师弟师妹的课外实践认识了崔颖，后来有一天，她急急忙忙的联系我，告诉了我陈媛的那些事儿，我非常震惊，但为了保护崔颖，我拦着她不许说出去。但出于良知，我决定利用自己对西区的熟悉度去验证这些证据的真伪。",
+            "结果我看见何忠义和另一个年轻人混在一起，后面那个年轻人偷偷去了陈媛信中提到的一个毒品交易地点，那个吸毒的年轻人把买到的货带回家，我一直跟着他，眼睁睁的看着那个何忠义在和他分享毒品，他还出尔反尔去纠缠张婷，还被我抓个正着。",
+            "张东来打他，他确实没敢还手，可眼睛一直盯着我。我怕了，事后我再一次向他低头，给了他想要的东西，那部新手机。",
+            "我在我抛尸的那个毒品交易地点附近弄了两个摄像头，一个在何忠义租屋的外窗上，另一个在附近公厕的屋顶上，拍到了中途好几次交易过程，有时有毒贩，有时有你们警察的败类在旁边巡逻，给他们保驾护航。",
+            "那天晚上，何忠义他跟踪我到了承光公馆，以还钱的名义死皮赖脸的要见我，那纸袋里有2万块钱。警官，我问你，除了贩毒，一个外地来的穷小子，去哪弄2万块钱？"
+        ]
+    },
+    "张婷": {
+        "何忠义": [
+            "照片有点失真……但是应该见过的，我在经贸中心实习，有一天下楼买奶茶，碰上个莫名其妙的人。",
+            "就这个人和忠义是吧？他拉住我，问我是不是认识一个叫冯年哥。",
+            "他有点口音，我不知道是哪个字，也不知道最后一个字是称呼还是名字里的。当时天色不早了，我有点害怕，所以我看见我哥来了，就想绕开他过马路。我当时有点慌，声音很大的说了一句，你谁呀？我不认识你。我哥他们听见了，可能觉得他是个流氓就动手了。",
+            "除了我哥，还有我男朋友，就是荣顺律所的赵浩昌律师。"
+        ]
+    },
+    "崔颖": {
+        "陈媛": [
+            "陈媛死前利用她公司的网店给我寄了一个快递，里面有一个U盘，几个交易点名称对应的暗号，还有一封信。U盘里面包含了一段视频。",
+            "我看完那个视频太惊恐了，就把这个事情告诉了我学长赵浩昌。",
+            "赵老师当时约我在北郊的风情酒庄见面。我给他看了视频过后，他非常震惊，说这些证据太危险了，让我千万不要告诉任何人，也让我不要把U盘给任何人看。",
+            "他说他会去调查，让我安心等消息。但后来他警告我说那些人是毒贩，让我别再管这件事了，不然会有生命危险。"
+        ]
+    }
+};
+
+const case1UserMessagesMap = {
+    "王秀娟": {
+        "赵浩昌": "阿姨您看看有见过这一个人吗？（赵浩昌的照片）这是那天晚上接你走的人吗？",
+        "赵丰年": "关于这个赵丰年，您还记得什么吗？你一开始没认出他来，是他已经很多年没回过村里了吗？"
+    },
+    "张东来": {
+        "肢体冲突": "张东来，有人说曾看到过你案发前与受害人何忠义在经贸中心楼下发生肢体冲突。对此你有什么想说的吗？",
+        "新手机": "那么事后，你有赔偿给何忠义一部xx牌的新手机吗？",
+        "领带": "你是否有一条银灰色的条纹领带？",
+        "承光公馆": "你5月20号案发当天晚上，是在承光公馆吗？"
+    },
+    "马小伟": {
+        "何忠义": "何忠义是你群租房的室友，他平时怎么样？",
+        "案发时间": "昨天晚上8:00~10:00你在什么地方？",
+        "新手机": "何忠义的新手机你是从哪儿来的？"
+    },
+    "赵玉龙": {
+        "何忠义": "何忠义是一个怎样的人？",
+        "鞋": "我想请问一下，这双鞋是您借给何忠义的吗？",
+        "新手机": "赵先生，何忠义有一部新手机是吗？"
+    },
+    "赵浩昌": {
+        "双子大楼跳楼未遂案": "你半夜三更潜入花市东区双子大楼，弄松了A座顶楼的安全护栏，差点导致一起……",
+        "王秀娟": [
+            "昨天差点从楼顶掉下来的那位女士，看了你的照片后认出了你，她说你原名叫赵丰年，恰好是她的同乡。",
+            "根据她的证词，我们略微调查了一下你的背景，发现你出生于H省地级市T市地区所辖的一个比较偏远的小村里，曾用名赵丰年，父母都是在家务农的残疾人，下面还有三个弟妹，是个苦出身。"
+        ],
+        "陈媛": [
+            "这女孩叫陈媛，几个月以前死于吸毒过量，是你的校友。",
+            "她死因蹊跷，临死前两个礼拜，曾经联系过一个叫崔颖的大学同学，将一些指认花市区分局局长参与犯罪的重要证据传给了崔颖。崔颖刚刚提交了这些证据，还提到了你。",
+            "崔颖说她曾经把陈媛的故事分享给了你，你阻止了她举报，有这回事吗？"
+        ],
+        "监控": [
+            "你说你5月20号晚上先和朋友去了承光公馆，后来朋友把你送回公司加班，一直到临近午夜才离开。",
+            "我们拿到了34路的公交车监控视频，520案死者何忠义当天晚上9:00~10:00前后，在文昌路口下车，随即被人杀害。凶手为了混淆视听，随后把他抛尸到花市西区，正好是一处毒品交易点。关于这一点，你有什么话说？"
+        ],
+        "风情酒庄": [
+            "赵丰年，别太自以为是了，西郊北二十镇风情酒庄12号的地下室，还睁着眼等你回去呢。",
+            "能解释一下死者何忠义用过的旧手机，为什么会在你家里吗？",
+            "你涉嫌蓄意谋杀，故意抛尸，怕受害人家属认出你，居然还企图诱逼一个无辜无知的女人当众自杀。几次三番介入调查，企图误导警方，栽赃嫁祸给他人。这些事现在证据确凿，你还有什么好说的？",
+            "辛苦奋斗这么多年，混的人五人六，差点儿就要一步登天，一步没走好，就滑下来变成个杀人犯，哎，我看着你都觉得可怜。"
+        ],
+        "真相": "嫌犯犯罪事实成立。这回可以说实话了吧？赵律师。"
+    },
+    "张婷": {
+        "何忠义": "张婷，这个人前天晚上被人杀了，你哥现在有重大嫌疑，这是人命官司，我希望你说实话。"
+    },
+    "崔颖": {
+        "陈媛": "你和陈媛是大学同学对吧？她死前联系过你，有跟你说什么吗？"
+    }
+};
+
+// ============================================================
+//  第2案对话配置
+// ============================================================
+const case2Replies = {
+    "郭恒": {
+        "莲花山女孩连环失踪案": "没什么好聊的，人都死了20多年了，我判也判了，牢也坐了，你还想知道些什么？",
+        "曲桐": "提过，和好多人都提过，记不清了。",
+        "吴广川": [
+            "警方的调查一直没有进展，我心里着急，忍不住自己查。",
+            "最开始没有怀疑吴广川，但有一次在附近乱转的时候，看见一个孩子鬼鬼祟祟的跟着他。",
+            "一个穿锦绣校服的小男孩，说是班上有个女同学老无故旷课，他是班长，要了解情况，女孩旷课也没回家，就去找过这个吴老师，但是我去找那老师打听的时候，对方却不承认。",
+            "我只能自己追查，有一次那男孩突然用呼机呼我，我赶去一看，正好看见吴广川拉着一个女孩，女孩一直挣扎，被他硬拖走。",
+            "我让那通风报信的孩子先走，自己跟到了吴广川家里，看见那王八蛋把那小姑娘拉回家，在自己家门口做了许多恶心的动作。",
+            "那男孩姓许，好像叫许文超。"
+        ]
+    },
+    "许文超": {
+        "苏筱岚": "记得，很多年没联系过了。她是个挺开朗的女孩，留长发，喜欢穿带碎花的裙子。",
+        "吴广川": [
+            "不太多，当时我还小，20多年前的事，我也有点记不起来了。",
+            "我初中的时候得过一场大病，发烧退不下来，差点死了，后来虽然抢救回来了，但多少伤了点脑子，记忆力就不太行了，反应也有点迟钝，不好意思啊。"
+        ],
+        "727校车绑架案": "在家，自己一个人看一本关于构图技巧的书。",
+        "少年宫女孩失踪案": "一通电话，一句孩子话，我就成了杀人犯，我今天算是明白什么叫做欲加之罪，何患无辞了。",
+        "向阳小区": [
+            "我实话实说，我没碰过苏落盏，也没碰过他们中的任何一个人，我没有从这事里拿一分钱，我不是畜生。",
+            "苏筱岚是我的初恋，我和吴广川住同一个小区，有一次后半夜，我从梦中惊醒，正好从没拉窗帘的窗口看见苏筱岚和吴广川回了家，此后好一阵子，日思夜想都是她，有一次我忍不住了，跟老师请假，去找她，正好撞见。",
+            "此后好一阵子，我日思夜想的都是她。有一次忍不住了，跟老师撒谎请假去找她，正好看见她和那个后来失踪的女孩在一起。我抽时间以送作业的名义去了一趟吴广川家，看见他正在剪一条裙子，就是那天那女孩身上穿的那条。",
+            "她求我不要告诉别人，我最后没忍心答应了她。我当时以为她是被吴广川胁迫的，我想自己摆平吴广川，把她救出来。在跟踪吴广川的时候，被那个叔叔发现了。但我万万没想到他居然会一刀捅死吴广川，要是早知道，我肯定不会帮他。",
+            "苏筱岚根本不是被胁迫的，她就是自愿的。苏慧死后，她们开的那家棋牌室也要拆迁了，苏筱岚说她不相信别人，只能求助我，我还能怎么办？我对她没有底线。",
+            "正好向阳小区里的那套房子，房主要出国，我当时收入还行，家里也给过点钱，手里有些积蓄，就把那房子买过来了，只是当时他们走的急，一直还没来得及过户。",
+            "苏筱岚死了，可是噩梦还没完。她孩子苏落盏，完全就是她的翻版，居然私下里又和那些人联系。你们抓了我吧，也算是我解脱了，我再也不用……"
+        ],
+        "苏落盏": [
+            "我和她妈妈是恋人关系，之前不说是因为我怕惹麻烦。",
+            "我从小就喜欢苏筱岚，可是她不喜欢我，她宁可过得人不人鬼不鬼，也不肯接受我。"
+        ]
+    },
+    "苏落盏": {
+        "少年宫女孩失踪案": [
+            "你觉得我只是被人利用的吗？",
+            "也许是我一不小心没能杀掉他呢。",
+            "反正我是无论怎么样也不会判刑的，对吧？那些受害人像羊一样，柔弱愚蠢又活该，真的很傻，说什么她们都信，你去接近她们一次，第二次她们就把你当朋友，随便带她们去哪都会跟来……哈哈，我要笑死了。",
+            "这是我妈妈教我的，不过我妈妈也是一只羊，也很蠢，我偷看过她的日记，她像我一样大的时候也吓破过胆子，从那以后连自己的签名都不敢留下。"
+        ],
+        "签名": [
+            "因为保护她的骑士死了，所以她再也不敢了。说白了，其实只是个关系好的食客而已。我们家里的人就是靠狩猎而生，除了抓小羊，我妈什么都不会，后来连正事也干不好了，只能靠我养活。",
+            "我7岁就会了，我妈用我抓来的小羊招待客人，有时候也让我陪着客人出去打猎，吃完带回家，剩下的事客人就不用管了，她自己会处理，这是从她妈妈那学来的手艺。"
+        ],
+        "吴广川": "你不知道而已呀，不过那个叔叔确实不冤，我妈妈喜欢他，可他也是个大人渣，有我妈妈一个不满足，还是会喜欢那些蠢羊。她嫉妒的要发疯，所以发明了一种好玩的签名。",
+        "许文超": "才不是，他算什么？他也配吗？他顶多就是个临时清洁工。",
+        "录音": "好玩呀。"
+    }
+};
+
+const case2UserMessagesMap = {
+    "郭恒": {
+        "莲花山女孩连环失踪案": "郭恒，我没别的意思，就想跟你聊聊20年前菲菲的案子。",
+        "曲桐": "有个女孩，女童11岁。失踪后发生的情况和菲菲遇害的时候一模一样，所以我想问一问您。问一问您，当年铅笔盒里的铃铛那事，您跟别人提起过吗？",
+        "吴广川": "您当时是从哪里开始追查的？怎么查到吴广川的呢？"
+    },
+    "许文超": {
+        "苏筱岚": "你记不记得当时在锦绣中学念书的时候，有个同学叫苏筱岚。",
+        "吴广川": "关于当时吴广川绑架杀人并性侵女童的案子，你知道多少？",
+        "727校车绑架案": "本月27号晚上你在什么地方？",
+        "少年宫女孩失踪案": "苏落盏绑架同校的女孩，对受害人实施虐待，并且意图谋杀未遂，她在犯罪现场两次打电话给你，当着所有人的面指责你是她的共犯，你还有什么要狡辩？",
+        "向阳小区": "向阳小区8号楼3单元201室，你少年时期的摄影作品还贴在窗户上，现场有血迹，意味着DNA依然可以追溯，那房子车位上的SUV里有你的毛发，还有画框后面偷窥的眼睛拍到的照片。现在能说了吗？",
+        "苏落盏": "你和苏落盏是什么关系？"
+    },
+    "苏落盏": {
+        "少年宫女孩失踪案": "你放心，以后没事了，你们这些孩子啊，也不自己长个心眼，被坏人利用了，自己还不知道是怎么回事。",
+        "签名": "什么签名？",
+        "吴广川": "可当年的凶手明明是吴广川，他死后再也没发生过……",
+        "许文超": "你和许文超也是同样的关系？",
+        "录音": "那你为什么要往曲桐家里寄录音？"
+    }
+};
+
+// ============================================================
+//  进度状态
+// ============================================================
+let case1Progress = {
+    wangxiujuan: { zhaohaochang: false, zhaofengnian: false },
+    zhangdonglai: { zhitichongtu: false, xinshouji: false, lingdai: false, chengguang: false },
+    maxiaowei: { hezhongyi: false, anfa: false, xinshouji2: false },
+    zhaoyulong: { hezhongyi2: false, xie: false, xinshouji3: false },
+    zhaohaochang2: { shuangzi: false, wangxiujuan2: false, chenyuan: false, jiankong: false, fengqing: false, zhenxiang: false },
+    zhangting: { hezhongyi3: false },
+    cuiying: { chenyuan: false }
+};
+
+let case2Progress = {
+    guoheng: { lianhuashan: false, qutong: false, wuguangchuan: false },
+    xuwenchao: { suxiaolan: false, wuguangchuan2: false, che: false, shaoniangong: false, xiangyang: false, suluozhan: false },
+    suluozhan: { shaoniangong2: false, qianming: false, wuguangchuan3: false, xuwenchao2: false, luyin: false }
+};
+
+let usedKeywords = {};
+let unlockedKeywords = {};
+let currentCaseId = null;
+let currentUser = { name: "", isLuo: false };
+let unlockedCharacters = new Set();
+let archiveLoggedIn = false;
+let currentDetailKeyword = null;
+let currentCharacter = null;
+let characterMessages = {};
+let zhaohaochangUnlocked = false;
+let quizSubmitted = false;
+let diaryIndex = 0;
+
+// ============================================================
+//  工具函数
+// ============================================================
+function getMaxUnlockedCaseId() {
+    let max = 0;
+    for (let i = 1; i <= 2; i++) {
+        if (localStorage.getItem(`case_passed_${i}`) === 'true') max = i;
+    }
+    return max + 1;
+}
+
+function canUnlockSecret() { return currentUser && currentUser.isLuo; }
+
+function getCaseData(caseId) {
+    if (caseId === 1) return case1Data;
+    if (caseId === 2) return case2Data;
+    return null;
+}
+
+function getAllKeywords(caseData) {
+    return { ...caseData.normalKeywords, ...(caseData.secretKeywords || {}) };
+}
+
+function getUnlockedKeywordsForCurrentCase() {
+    if (!currentCaseId) return new Set();
+    const list = unlockedKeywords[currentCaseId] || [];
+    return new Set(list.map(item => item.keyword));
+}
+
+function getCaseCompletion(caseId) {
+    const data = getCaseData(caseId);
+    if (!data) return { current: 0, total: 0, percent: 0 };
+    const saved = localStorage.getItem(`case_unlocked_${caseId}`);
+    let list = [];
+    if (saved) { try { list = JSON.parse(saved); } catch (e) {} }
+    const totalKeywords = Object.keys(data.normalKeywords).length + Object.keys(data.secretKeywords || {}).length;
+    return { current: list.length, total: totalKeywords, percent: totalKeywords > 0 ? Math.round((list.length / totalKeywords) * 100) : 0 };
+}
+
+function getAvailableKeywordsForCharacter(characterName) {
+    const data = getCaseData(currentCaseId);
+    if (!data) return [];
+    const chars = data.characters || [];
+    let allKeywords = [];
+    for (let ch of chars) {
+        if (ch.name === characterName) { allKeywords = ch.keywords || []; break; }
+    }
+    const unlockedSet = getUnlockedKeywordsForCurrentCase();
+    const used = usedKeywords[characterName] || [];
+
+    if (currentCaseId === 1) {
+        if (characterName === "王秀娟") {
+            const hasZhaohaochang = case1Progress.wangxiujuan.zhaohaochang;
+            return allKeywords.filter(kw => {
+                if (used.includes(kw)) return false;
+                if (kw === "赵浩昌") return unlockedSet.has(kw);
+                if (kw === "赵丰年") return hasZhaohaochang;
+                return false;
+            });
+        }
+        if (characterName === "张东来") {
+            return allKeywords.filter(kw => {
+                if (used.includes(kw)) return false;
+                if (kw === "肢体冲突") return true;
+                if (kw === "新手机") return case1Progress.zhangdonglai.zhitichongtu;
+                if (kw === "领带") return case1Progress.zhangdonglai.xinshouji;
+                if (kw === "承光公馆") return case1Progress.zhangdonglai.lingdai;
+                return false;
+            });
+        }
+        if (characterName === "马小伟") {
+            return allKeywords.filter(kw => {
+                if (used.includes(kw)) return false;
+                if (kw === "何忠义") return unlockedSet.has(kw);
+                if (kw === "案发时间") return case1Progress.maxiaowei.hezhongyi;
+                if (kw === "新手机") return case1Progress.maxiaowei.anfa;
+                return false;
+            });
+        }
+        if (characterName === "赵玉龙") {
+            return allKeywords.filter(kw => {
+                if (used.includes(kw)) return false;
+                if (kw === "何忠义") return unlockedSet.has(kw);
+                if (kw === "鞋") return case1Progress.zhaoyulong.hezhongyi2;
+                if (kw === "新手机") return case1Progress.zhaoyulong.xie;
+                return false;
+            });
+        }
+        if (characterName === "赵浩昌") {
+            return allKeywords.filter(kw => {
+                if (used.includes(kw)) return false;
+                if (kw === "双子大楼跳楼未遂案") return unlockedSet.has(kw);
+                if (kw === "王秀娟") return case1Progress.zhaohaochang2.shuangzi;
+                if (kw === "陈媛") return case1Progress.zhaohaochang2.wangxiujuan2;
+                if (kw === "监控") return case1Progress.zhaohaochang2.chenyuan;
+                if (kw === "风情酒庄") return case1Progress.zhaohaochang2.jiankong;
+                if (kw === "真相") return case1Progress.zhaohaochang2.fengqing;
+                return false;
+            });
+        }
+        if (characterName === "张婷") {
+            return allKeywords.filter(kw => {
+                if (used.includes(kw)) return false;
+                return unlockedSet.has(kw);
+            });
+        }
+        if (characterName === "崔颖") {
+            return allKeywords.filter(kw => {
+                if (used.includes(kw)) return false;
+                if (kw === "陈媛") return unlockedSet.has("陈媛");
+                return false;
+            });
+        }
+    }
+
+    if (currentCaseId === 2) {
+        if (characterName === "郭恒") {
+            return allKeywords.filter(kw => {
+                if (used.includes(kw)) return false;
+                if (kw === "莲花山女孩连环失踪案") return unlockedSet.has(kw);
+                if (kw === "曲桐") return case2Progress.guoheng.lianhuashan;
+                if (kw === "吴广川") return case2Progress.guoheng.qutong;
+                return false;
+            });
+        }
+        if (characterName === "许文超") {
+            return allKeywords.filter(kw => {
+                if (used.includes(kw)) return false;
+                if (kw === "苏筱岚" || kw === "吴广川" || kw === "727校车绑架案" || kw === "少年宫女孩失踪案") return unlockedSet.has(kw);
+                if (kw === "向阳小区") return case2Progress.xuwenchao.shaoniangong;
+                if (kw === "苏落盏") return case2Progress.xuwenchao.suxiaolan && case2Progress.xuwenchao.wuguangchuan2 && case2Progress.xuwenchao.che;
+                return false;
+            });
+        }
+        if (characterName === "苏落盏") {
+            return allKeywords.filter(kw => {
+                if (used.includes(kw)) return false;
+                if (kw === "少年宫女孩失踪案") return unlockedSet.has(kw);
+                if (kw === "签名") return case2Progress.suluozhan.shaoniangong2;
+                if (kw === "吴广川") return case2Progress.suluozhan.qianming;
+                if (kw === "许文超") return case2Progress.suluozhan.wuguangchuan3;
+                if (kw === "录音") return case2Progress.suluozhan.xuwenchao2;
+                return false;
+            });
+        }
+    }
+
+    return allKeywords.filter(kw => {
+        if (used.includes(kw)) return false;
+        return unlockedSet.has(kw);
+    });
+}
+
+function markKeywordUsed(characterName, keyword) {
+    if (!usedKeywords[characterName]) usedKeywords[characterName] = [];
+    if (!usedKeywords[characterName].includes(keyword)) {
+        usedKeywords[characterName].push(keyword);
+    }
+}
+
+function checkProgressUnlock(characterName, keyword) {
+    if (currentCaseId === 1) {
+        if (characterName === "王秀娟") {
+            if (keyword === "赵浩昌") case1Progress.wangxiujuan.zhaohaochang = true;
+            if (keyword === "赵丰年") case1Progress.wangxiujuan.zhaofengnian = true;
+        }
+        if (characterName === "张东来") {
+            if (keyword === "肢体冲突") case1Progress.zhangdonglai.zhitichongtu = true;
+            if (keyword === "新手机") case1Progress.zhangdonglai.xinshouji = true;
+            if (keyword === "领带") case1Progress.zhangdonglai.lingdai = true;
+            if (keyword === "承光公馆") case1Progress.zhangdonglai.chengguang = true;
+        }
+        if (characterName === "马小伟") {
+            if (keyword === "何忠义") case1Progress.maxiaowei.hezhongyi = true;
+            if (keyword === "案发时间") case1Progress.maxiaowei.anfa = true;
+            if (keyword === "新手机") case1Progress.maxiaowei.xinshouji2 = true;
+        }
+        if (characterName === "赵玉龙") {
+            if (keyword === "何忠义") case1Progress.zhaoyulong.hezhongyi2 = true;
+            if (keyword === "鞋") case1Progress.zhaoyulong.xie = true;
+            if (keyword === "新手机") case1Progress.zhaoyulong.xinshouji3 = true;
+        }
+        if (characterName === "赵浩昌") {
+            if (keyword === "双子大楼跳楼未遂案") case1Progress.zhaohaochang2.shuangzi = true;
+            if (keyword === "王秀娟") case1Progress.zhaohaochang2.wangxiujuan2 = true;
+            if (keyword === "陈媛") case1Progress.zhaohaochang2.chenyuan = true;
+            if (keyword === "监控") case1Progress.zhaohaochang2.jiankong = true;
+            if (keyword === "风情酒庄") case1Progress.zhaohaochang2.fengqing = true;
+            if (keyword === "真相") case1Progress.zhaohaochang2.zhenxiang = true;
+        }
+        if (characterName === "张婷") {
+            if (keyword === "何忠义") case1Progress.zhangting.hezhongyi3 = true;
+        }
+        if (characterName === "崔颖") {
+            if (keyword === "陈媛") case1Progress.cuiying.chenyuan = true;
+        }
+    }
+
+    if (currentCaseId === 2) {
+        if (characterName === "郭恒") {
+            if (keyword === "莲花山女孩连环失踪案") case2Progress.guoheng.lianhuashan = true;
+            if (keyword === "曲桐") case2Progress.guoheng.qutong = true;
+            if (keyword === "吴广川") case2Progress.guoheng.wuguangchuan = true;
+        }
+        if (characterName === "许文超") {
+            if (keyword === "苏筱岚") case2Progress.xuwenchao.suxiaolan = true;
+            if (keyword === "吴广川") case2Progress.xuwenchao.wuguangchuan2 = true;
+            if (keyword === "727校车绑架案") case2Progress.xuwenchao.che = true;
+            if (keyword === "少年宫女孩失踪案") case2Progress.xuwenchao.shaoniangong = true;
+            if (keyword === "向阳小区") case2Progress.xuwenchao.xiangyang = true;
+            if (keyword === "苏落盏") case2Progress.xuwenchao.suluozhan = true;
+        }
+        if (characterName === "苏落盏") {
+            if (keyword === "少年宫女孩失踪案") case2Progress.suluozhan.shaoniangong2 = true;
+            if (keyword === "签名") case2Progress.suluozhan.qianming = true;
+            if (keyword === "吴广川") case2Progress.suluozhan.wuguangchuan3 = true;
+            if (keyword === "许文超") case2Progress.suluozhan.xuwenchao2 = true;
+            if (keyword === "录音") case2Progress.suluozhan.luyin = true;
+        }
+    }
+}
+
+function showUnlockBanner(name) {
+    const banner = document.getElementById('unlockBanner');
+    banner.textContent = '已解锁人物档案：' + name;
+    banner.classList.add('show');
+    clearTimeout(banner._timer);
+    banner._timer = setTimeout(() => { banner.classList.remove('show'); }, 3000);
+}
+
+// ============================================================
+//  登录
+// ============================================================
+function login() {
+    let uname = document.getElementById("username").value.trim();
+    let pwd = document.getElementById("pwd").value.trim();
+    let errDiv = document.getElementById("loginErr");
+    const updatedPwd = localStorage.getItem('luo_pwd_updated');
+    const luoPwd = updatedPwd || '0527';
+    if (uname === "骆闻舟") {
+        if (pwd === luoPwd) { currentUser = { name: "骆闻舟", isLuo: true }; } else {
+            errDiv.innerText = "账号密码错误"; errDiv.style.display = "block"; return;
+        }
+    } else {
+        // 普通警员密码已改为 0615
+        if (pwd === "0615") { currentUser = { name: uname || "普通警员", isLuo: false }; } else {
+            errDiv.innerText = "密码错误"; errDiv.style.display = "block"; return;
+        }
+    }
+    errDiv.style.display = "none";
+    document.getElementById("loginWrap").style.display = "none";
+    document.getElementById("mainSystem").style.display = "block";
+    document.getElementById("userNameDisplay").innerText = currentUser.name;
+    document.getElementById("userNameDisplay").className = "user-badge" + (currentUser.isLuo ? " luo" : "");
+    loadUnlockedCharacters();
+    renderCaseList();
+
+    const isFirstLogin = localStorage.getItem('first_login') !== 'true';
+    if (isFirstLogin) {
+        localStorage.setItem('first_login', 'true');
+        setTimeout(() => {
+            currentContact = 'langqiao';
+            document.querySelectorAll('.contact-item').forEach(el => {
+                el.classList.remove('active');
+                if (el.getAttribute('data-contact') === 'langqiao') el.classList.add('active');
+            });
+            document.getElementById('currentChatName').innerText = '郎乔';
+            const msgs = [
+                "你就是新来的同事吧！你好呀，我叫郎乔，你叫我小乔姐就行",
+                "最近局里在搬档案室，骆队又在休假，所以可能需要麻烦我们一起去帮一下忙。",
+                "档案系统也正好在升级，你就负责来整理一下案卷吧",
+                "首先点击待整理案件列表选择案件进入侦办工作区。",
+                "进入案件后，你可以在案件详情查看案件基本信息。",
+                "在物证查询中输入关键词，可以解锁相关线索。",
+                "解锁人物关键词后，人物会出现在人物档案中，点击进入谈话可以和他们对话。",
+                "解锁全部物证后，就可以在结案报告填写报告了",
+                "小提示：每个案件的线索是独立的，跨案件搜索会提示无关哦！",
+                "以及在整理卷宗时时间线会回到案发时，但是短信聊天的时间线是一切尘埃落定后",
+                "有问题可以随时问我~"
+            ];
+            msgs.forEach((msg, idx) => {
+                setTimeout(() => {
+                    if (!chatData['langqiao']) chatData['langqiao'] = { name: '郎乔', messages: [] };
+                    chatData['langqiao'].messages.push({ sender: 'langqiao', text: msg });
+                    renderChat();
+                    unreadCount['langqiao']++;
+                    updateGlobalUnreadBadge();
+                }, idx * 1500);
+            });
+        }, 1000);
+    }
+}
+
+function logout() {
+    currentUser = null;
+    document.getElementById("loginWrap").style.display = "flex";
+    document.getElementById("mainSystem").style.display = "none";
+}
+
+// ============================================================
+//  案件列表
+// ============================================================
+function renderCaseList() {
+    const container = document.getElementById('caseGrid');
+    if (!container) return;
+    const maxUnlocked = getMaxUnlockedCaseId();
+    let html = '';
+    for (let i = 1; i <= 5; i++) {
+        const caseData = getCaseData(i);
+        if (!caseData) {
+            html += `
+                <div class="case-card locked" data-case-id="${i}">
+                    <div class="case-code">???</div>
+                    <div class="case-name">?????? <span class="locked-badge">未解锁</span></div>
+                    <div class="case-desc">案件尚未开放...</div>
+                    <button class="case-btn" disabled>尚未解锁</button>
+                </div>
+            `;
+            continue;
+        }
+        const isPassed = localStorage.getItem(`case_passed_${i}`) === 'true';
+        const isUnlocked = i <= maxUnlocked;
+        const comp = getCaseCompletion(i);
+        const compClass = comp.percent >= 80 ? 'high' : (comp.percent >= 40 ? 'mid' : 'low');
+        if (isUnlocked) {
+            html += `
+                <div class="case-card" data-case-id="${i}">
+                    <div class="case-code">${caseData.code}</div>
+                    <div class="case-name">
+                        ${caseData.name}
+                        ${isPassed ? '<span class="pass-badge">已破案</span>' : ''}
+                        <span class="completion-badge ${compClass}">${comp.percent}%</span>
+                    </div>
+                    <div class="case-desc">${caseData.brief}</div>
+                    <button class="case-btn" data-id="${i}">进入办案</button>
+                </div>
+            `;
+        } else {
+            html += `
+                <div class="case-card locked" data-case-id="${i}">
+                    <div class="case-code">???</div>
+                    <div class="case-name">?????? <span class="locked-badge">未解锁</span></div>
+                    <div class="case-desc">需要先侦破上一个案件...</div>
+                    <button class="case-btn" disabled>尚未解锁</button>
+                </div>
+            `;
+        }
+    }
+    container.innerHTML = html;
+    bindCaseButtons();
+}
+
+function bindCaseButtons() {
+    document.querySelectorAll('.case-card .case-btn').forEach(btn => {
+        const id = btn.getAttribute('data-id');
+        if (id && !btn.disabled) {
+            btn.onclick = (e) => {
+                e.stopPropagation();
+                openInvestigation(parseInt(id));
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                document.querySelector('.nav-item[data-module="caseDetail"]').classList.add('active');
+                document.querySelectorAll('.module-container').forEach(mod => mod.classList.remove('active'));
+                document.getElementById('moduleCaseDetail').classList.add('active');
+            };
+        }
+    });
+}
+
+// ============================================================
+//  进入案件
+// ============================================================
+function openInvestigation(caseId) {
+    const data = getCaseData(caseId);
+    if (!data) return;
+    currentCaseId = caseId;
+    usedKeywords = {};
+    quizSubmitted = false;
+    const saved = localStorage.getItem(`case_unlocked_${caseId}`);
+    if (saved) { try { unlockedKeywords[caseId] = JSON.parse(saved); } catch (e) { unlockedKeywords[caseId] = []; } } else unlockedKeywords[caseId] = [];
+    currentDetailKeyword = null;
+    document.getElementById('unlockedDetailDisplay').style.display = 'none';
+    document.getElementById('infoSidebar').classList.add('hidden');
+    document.getElementById('caseListSection').style.display = 'none';
+    document.getElementById('investigationArea').style.display = 'block';
+    const details = data.caseDetails;
+    document.getElementById('caseDetailGrid').innerHTML = `
+        <div>案发时间：${details.time || '待补充'}</div>
+        <div>案发地点：${details.location || '待补充'}</div>
+        <div>报案人：${details.reporter || '待补充'}</div>
+        <div>死者：${details.victim || '待补充'}</div>
+        <div class="detail-full">现场情况：${details.scene || '待补充'}</div>
+    `;
+    loadHistory(caseId);
+    renderQuiz(caseId);
+    renderCharacterListForCase();
+    updateProgress();
+    bindSearch(caseId);
+}
+
+function backToList() {
+    document.getElementById('infoSidebar').classList.remove('hidden');
+    document.getElementById('caseListSection').style.display = 'block';
+    document.getElementById('investigationArea').style.display = 'none';
+    renderCaseList();
+}
+
+// ============================================================
+//  人物档案
+// ============================================================
+function renderCharacterListForCase() {
+    const container = document.getElementById('characterListContainer');
+    if (!container) return;
+    const data = getCaseData(currentCaseId);
+    if (!data) { container.innerHTML = '<div class="empty-list">暂无解锁人物，请在物证查询中搜索相关档案</div>'; return; }
+    const caseCharacterNames = new Set((data.characters || []).map(c => c.name));
+    const filtered = [];
+    for (let name of unlockedCharacters) {
+        if (caseCharacterNames.has(name)) filtered.push(name);
+    }
+    if (filtered.length === 0) {
+        container.innerHTML = '<div class="empty-list">暂无解锁人物，请在物证查询中搜索相关档案</div>';
+        return;
+    }
+    let html = '';
+    for (let character of filtered) {
+        const avatar = character.charAt(0);
+        html += `
+            <div class="character-item">
+                <div class="character-info">
+                    <div class="character-avatar">${avatar}</div>
+                    <div class="character-name">${character}</div>
+                </div>
+                <button class="chat-btn" onclick="openCharacterDialog('${character}')">进入谈话</button>
+            </div>
+        `;
+    }
+    container.innerHTML = html;
+}
+
+function loadUnlockedCharacters() {
+    const saved = localStorage.getItem('unlocked_characters');
+    if (saved) { try { unlockedCharacters = new Set(JSON.parse(saved)); } catch (e) {} }
+    renderCharacterListForCase();
+}
+
+function saveUnlockedCharacter(characterName) {
+    if (!unlockedCharacters.has(characterName)) {
+        unlockedCharacters.add(characterName);
+        localStorage.setItem('unlocked_characters', JSON.stringify([...unlockedCharacters]));
+        renderCharacterListForCase();
+        showUnlockBanner(characterName);
+    }
+}
+
+// ============================================================
+//  物证查询
+// ============================================================
+function bindSearch(caseId) {
+    const data = getCaseData(caseId);
+    if (!data) return;
+    const searchBtn = document.getElementById('searchBtn');
+    const newSearchBtn = searchBtn.cloneNode(true);
+    searchBtn.parentNode.replaceChild(newSearchBtn, searchBtn);
+
+    newSearchBtn.onclick = function() {
+        const kw = document.getElementById("kwInput").value.trim();
+        if (!kw) { alert("请输入关键词"); return; }
+        const allKeywordsMap = getAllKeywords(data);
+        const isLuoUser = canUnlockSecret();
+        let belongsToCase = false;
+        for (let [key, exp] of Object.entries(allKeywordsMap)) {
+            if (kw.includes(key.toLowerCase()) || key.toLowerCase().includes(kw)) { belongsToCase = true; break; }
+        }
+        if (!belongsToCase) {
+            alert("此线索与本案无关，请在对应的案件中搜索");
+            document.getElementById("searchResult").innerHTML = '<div class="unlock-result" style="border-left-color:#e6a017;"><span class="keyword-badge" style="background:#fff3e0; color:#b85c00;">无关线索</span><p>该线索不属于当前案件，请在其他案件中搜索</p></div>';
+            document.getElementById("kwInput").value = '';
+            return;
+        }
+        let matched = false;
+        for (let [key, exp] of Object.entries(allKeywordsMap)) {
+            if (kw.includes(key.toLowerCase()) || key.toLowerCase().includes(kw)) {
+                if (key === "苏落盏" && currentCaseId === 2) {
+                    saveUnlockedCharacter("苏落盏");
+                    saveUnlocked(caseId, key, "未成年档案封存中 / ps：或许可以找前辈们问问情况。", false);
+                    document.getElementById("searchResult").innerHTML = `
+                        <div class="unlock-result" style="border-left-color:#e6a017;">
+                            <span class="keyword-badge" style="background:#fff3e0; color:#b85c00;">未成年档案封存中</span>
+                            <p>ps：或许可以找前辈们问问情况。</p>
+                        </div>
+                    `;
+                    document.getElementById("kwInput").value = '';
+                    renderCharacterListForCase();
+                    return;
+                }
+                const isSecret = data.secretKeywords && data.secretKeywords[key] !== undefined;
+                if (isSecret && !isLuoUser) {
+                    alert("权限不足");
+                    document.getElementById("searchResult").innerHTML = '<div class="unlock-result" style="border-left-color:#b91c1c;"><span class="keyword-badge">无权限</span><p>该线索需要队长权限才能查看</p></div>';
+                    matched = true; break;
+                }
+                saveUnlocked(caseId, key, exp, isSecret);
+                if (data.characters) {
+                    for (let char of data.characters) {
+                        if (char.name === key) {
+                            if (char.requireLuo && !canUnlockSecret()) { alert("权限不足"); matched = true; break; }
+                            else { saveUnlockedCharacter(key); }
+                            break;
+                        }
+                    }
+                }
+                if (key === "赵浩昌" && currentCaseId === 1 && !zhaohaochangUnlocked) {
+                    zhaohaochangUnlocked = true;
+                    setTimeout(() => {
+                        if (!chatData['langqiao']) chatData['langqiao'] = { name: '郎乔', messages: [] };
+                        chatData['langqiao'].messages.push({ sender: 'langqiao', text: '你现在是在整理花市区抛尸案吧，那个双子大楼跳楼未遂案，要跟它放在一起整理哦。' });
+                        renderChat();
+                        unreadCount['langqiao']++;
+                        updateGlobalUnreadBadge();
+                    }, 800);
+                }
+                if (key === "崔颖" && currentCaseId === 1) {
+                    saveUnlockedCharacter("崔颖");
+                }
+                let linkHtml = '';
+                if (caseId === 2) {
+                    const links = data.interactLinks || {};
+                    for (let [linkKey, linkType] of Object.entries(links)) {
+                        if (key === linkKey) {
+                            if (linkType === 'jxz') linkHtml = ` <button onclick="openModal('jxzModal')" style="background:#0F3875;color:#fff;border:none;padding:4px 12px;border-radius:30px;cursor:pointer;font-size:0.7rem;margin-left:8px;">访问官网</button>`;
+                            else if (linkType === 'floorplan') linkHtml = ` <button onclick="openModal('floorplanModal')" style="background:#0F3875;color:#fff;border:none;padding:4px 12px;border-radius:30px;cursor:pointer;font-size:0.7rem;margin-left:8px;">查看户型图</button>`;
+                            else if (linkType === 'diary') linkHtml = ` <button onclick="openModal('diaryModal')" style="background:#0F3875;color:#fff;border:none;padding:4px 12px;border-radius:30px;cursor:pointer;font-size:0.7rem;margin-left:8px;">查看日记</button>`;
+                            break;
+                        }
+                    }
+                }
+                document.getElementById("searchResult").innerHTML = `<div class="unlock-result"><span class="keyword-badge">已解锁：${key}</span><p>${exp}</p>${linkHtml}</div>`;
+                matched = true; break;
+            }
+        }
+        if (!matched) {
+            document.getElementById("searchResult").innerHTML = '<div class="unlock-result" style="border-left-color:#e6a017;">无匹配关键词</div>';
+        }
+        document.getElementById("kwInput").value = '';
+        updateProgress();
+        renderCharacterListForCase();
+        renderCaseList();
+        updateQuizLockState();
+    };
+
+    document.getElementById('kwInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('searchBtn').click(); }
+    });
+}
+
+function loadHistory(cid) {
+    const saved = localStorage.getItem(`case_unlocked_${cid}`);
+    if (saved) { try { unlockedKeywords[cid] = JSON.parse(saved); } catch (e) { unlockedKeywords[cid] = []; } } else unlockedKeywords[cid] = [];
+    renderHistory(cid);
+    updateProgress();
+    updateQuizLockState();
+}
+
+function saveUnlocked(cid, kw, exp, isSecret) {
+    if (!unlockedKeywords[cid]) unlockedKeywords[cid] = [];
+    if (!unlockedKeywords[cid].some(i => i.keyword === kw)) {
+        unlockedKeywords[cid].push({ keyword: kw, explanation: exp, isSecret: isSecret || false });
+        localStorage.setItem(`case_unlocked_${cid}`, JSON.stringify(unlockedKeywords[cid]));
+    }
+    renderHistory(cid);
+    updateProgress();
+    renderCaseList();
+    updateQuizLockState();
+}
+
+function renderHistory(cid) {
+    const div = document.getElementById('unlockedHistoryList');
+    if (!div) return;
+    const list = unlockedKeywords[cid] || [];
+    const data = getCaseData(cid);
+    const links = data ? data.interactLinks || {} : {};
+    if (list.length === 0) div.innerHTML = '<span style="color:#8ba0bc;">暂无解锁记录</span>';
+    else {
+        div.innerHTML = list.map(i => {
+            let linkBtn = '';
+            if (cid === 2 && links[i.keyword]) {
+                const lt = links[i.keyword];
+                if (lt === 'jxz') linkBtn = ` <button class="link-btn" onclick="openModal('jxzModal')">官网</button>`;
+                else if (lt === 'floorplan') linkBtn = ` <button class="link-btn" onclick="openModal('floorplanModal')">户型</button>`;
+                else if (lt === 'diary') linkBtn = ` <button class="link-btn" onclick="openModal('diaryModal')">日记</button>`;
+            }
+            return `<span class="history-keyword ${i.isSecret ? 'secret-keyword' : ''}" data-keyword="${i.keyword}" data-exp="${i.explanation.replace(/"/g, '&quot;')}">${i.keyword}${linkBtn}</span>`;
+        }).join('');
+    }
+
+    document.querySelectorAll('.history-keyword').forEach(el => {
+        el.onclick = function(e) {
+            if (e.target.classList.contains('link-btn')) return;
+            document.getElementById('searchResult').innerHTML = '';
+            const kw = this.getAttribute('data-keyword');
+            const exp = this.getAttribute('data-exp');
+            const d = document.getElementById('unlockedDetailDisplay');
+            if (currentDetailKeyword === kw && d.style.display === 'block') {
+                d.style.display = 'none';
+                currentDetailKeyword = null;
+                return;
+            }
+            let linkHtml = '';
+            if (cid === 2 && links[kw]) {
+                const lt = links[kw];
+                if (lt === 'jxz') linkHtml = ` <button class="detail-link-btn" onclick="openModal('jxzModal')">访问官网</button>`;
+                else if (lt === 'floorplan') linkHtml = ` <button class="detail-link-btn" onclick="openModal('floorplanModal')">查看户型图</button>`;
+                else if (lt === 'diary') linkHtml = ` <button class="detail-link-btn" onclick="openModal('diaryModal')">查看日记</button>`;
+            }
+            let formattedExp = exp;
+            if (data) {
+                const allKw = getAllKeywords(data);
+                for (let [key, val] of Object.entries(allKw)) {
+                    if (formattedExp.includes(key)) {
+                        formattedExp = formattedExp.replaceAll(key, `<span class="bold-keyword">${key}</span>`);
+                    }
+                }
+            }
+            d.innerHTML = `<strong>${kw}</strong><br>${formattedExp}${linkHtml}`;
+            d.style.display = 'block';
+            currentDetailKeyword = kw;
+        };
+    });
+
+    updateQuizLockState();
+}
+
+function updateProgress() {
+    if (!currentCaseId) return;
+    const data = getCaseData(currentCaseId);
+    if (!data) return;
+    const totalKeywords = Object.keys(data.normalKeywords).length + Object.keys(data.secretKeywords || {}).length;
+    const list = unlockedKeywords[currentCaseId] || [];
+    const current = list.length;
+    const percent = totalKeywords > 0 ? Math.round((current / totalKeywords) * 100) : 0;
+    document.getElementById('progressBar').style.width = Math.min(percent, 100) + '%';
+    document.getElementById('progressText').textContent = `${current} / ${totalKeywords}`;
+}
+
+// ============================================================
+//  结案报告
+// ============================================================
+function updateQuizLockState() {
+    if (!currentCaseId) return;
+    const data = getCaseData(currentCaseId);
+    if (!data) return;
+    const totalKeywords = Object.keys(data.normalKeywords).length + Object.keys(data.secretKeywords || {}).length;
+    const list = unlockedKeywords[currentCaseId] || [];
+    const current = list.length;
+    const isUnlocked = current >= totalKeywords && totalKeywords > 0;
+    const container = document.getElementById('quizContainer');
+    const submitBtn = document.getElementById('submitQuizBtn');
+    const feedback = document.getElementById('quizFeedback');
+
+    if (!isUnlocked) {
+        container.innerHTML = `<div class="quiz-locked-msg">尚未解锁全部物证，无法查看结案报告（已解锁 <span class="count">${current}</span> / 共 <span class="count">${totalKeywords}</span>）</div>`;
+        submitBtn.style.display = 'none';
+        feedback.innerHTML = '';
+        return;
+    }
+
+    const passed = localStorage.getItem(`case_passed_${currentCaseId}`) === 'true';
+    if (passed) {
+        container.innerHTML = `<div class="quiz-locked-msg" style="border-color:#2e7d32;background:#f0f9f0;color:#155724;">案件已通关！</div>`;
+        submitBtn.style.display = 'none';
+        return;
+    }
+
+    submitBtn.style.display = 'inline-block';
+    renderQuizContent(currentCaseId);
+}
+
+function renderQuizContent(cid) {
+    const data = getCaseData(cid);
+    if (!data) return;
+    let html = '';
+    data.quiz.questions.forEach((q, idx) => {
+        html += `<div class="quiz-item"><div style="font-weight:600;">${idx + 1}. ${q.text}</div>
+            <div class="quiz-options">${q.options.map(opt => {
+                const disabled = quizSubmitted ? 'disabled' : '';
+                const labelClass = quizSubmitted ? 'disabled' : '';
+                return `<label class="${labelClass}"><input type="radio" name="q${idx}" value="${opt}" ${disabled}> ${opt}</label>`;
+            }).join('')}</div></div>`;
+    });
+    document.getElementById('quizContainer').innerHTML = html;
+    const submitBtn = document.getElementById('submitQuizBtn');
+    if (quizSubmitted) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '已提交';
+        return;
+    }
+    submitBtn.disabled = false;
+    submitBtn.textContent = '提交报告';
+    const newSubmitBtn = submitBtn.cloneNode(true);
+    submitBtn.parentNode.replaceChild(newSubmitBtn, submitBtn);
+    newSubmitBtn.onclick = function() {
+        let allCorrect = true;
+        data.quiz.questions.forEach((q, idx) => {
+            const sel = document.querySelector(`input[name="q${idx}"]:checked`);
+            if (!sel || sel.value !== q.correct) allCorrect = false;
+        });
+        if (allCorrect) {
+            localStorage.setItem(`case_passed_${cid}`, 'true');
+            quizSubmitted = true;
+            document.getElementById('quizFeedback').innerHTML = '<span class="feedback" style="background:#dcfce7;">推理正确！案件通关！</span>';
+            newSubmitBtn.disabled = true;
+            newSubmitBtn.textContent = '已提交';
+            document.querySelectorAll('.quiz-item input[type="radio"]').forEach(el => el.disabled = true);
+            document.querySelectorAll('.quiz-item label').forEach(el => el.classList.add('disabled'));
+            checkAndUnlockNextCase(cid);
+            renderCaseList();
+            if (cid === 2) removeAdminContact();
+        } else {
+            document.getElementById('quizFeedback').innerHTML = '<span class="feedback" style="background:#fee2e2;">推理有误，请重新检查线索</span>';
+        }
+    };
+}
+
+function renderQuiz(cid) {
+    updateQuizLockState();
+}
+
+function checkAndUnlockNextCase(completedCaseId) {
+    const next = completedCaseId + 1;
+    if (completedCaseId === 1 && currentUser && currentUser.isLuo) {
+        localStorage.setItem('luo_pwd_updated', 'feidu0731');
+        setTimeout(() => {
+            alert(`「花市西区抛尸案」已整理完毕！\n\n检测到您的账号已在别处登录，需要重新验证，即将退出登录。`);
+            logout();
+        }, 500);
+        return;
+    }
+    if (next <= 2 && localStorage.getItem(`case_passed_${next}`) !== 'true') {
+        const nextData = getCaseData(next);
+        setTimeout(() => alert(`恭喜！「${getCaseData(completedCaseId).name}」已侦破！\n\n新案件已解锁：「${nextData ? nextData.name : ''}」`), 300);
+    } else if (next > 2) {
+        setTimeout(() => alert(`恭喜！「${getCaseData(completedCaseId).name}」已侦破！\n\n目前暂无更多案件可解锁。`), 300);
+    }
+    renderCaseList();
+}
+
+// ============================================================
+//  角色对话
+// ============================================================
+function openCharacterDialog(characterName) {
+    currentCharacter = characterName;
+    if (!characterMessages[characterName]) {
+        characterMessages[characterName] = [{ sender: 'character', text: `我是${characterName}，你找我有什么事？` }];
+    }
+    document.getElementById('characterDialogTitle').innerText = `与 ${characterName} 对话`;
+    document.getElementById('characterDialogMask').style.display = 'flex';
+    renderCharacterMessages();
+    setTimeout(() => updateKeywordButtons(characterName), 100);
+}
+
+function renderCharacterMessages() {
+    const container = document.getElementById('characterDialogMessages');
+    if (!container) return;
+    const messages = characterMessages[currentCharacter] || [];
+    container.innerHTML = '';
+    messages.forEach(msg => {
+        const div = document.createElement('div');
+        div.className = `character-message ${msg.sender}`;
+        div.innerHTML = `<div class="message-text">${msg.text}</div>`;
+        container.appendChild(div);
+    });
+    container.scrollTop = container.scrollHeight;
+}
+
+function sendCharacterMessageByKeyword(keyword) {
+    const charName = currentCharacter;
+    if (!charName) return;
+    let userMsgs = [keyword];
+    if (currentCaseId === 1 && case1UserMessagesMap[charName] && case1UserMessagesMap[charName][keyword]) {
+        const msg = case1UserMessagesMap[charName][keyword];
+        userMsgs = Array.isArray(msg) ? msg : [msg];
+    }
+    if (currentCaseId === 2 && case2UserMessagesMap[charName] && case2UserMessagesMap[charName][keyword]) {
+        const msg = case2UserMessagesMap[charName][keyword];
+        userMsgs = Array.isArray(msg) ? msg : [msg];
+    }
+
+    markKeywordUsed(charName, keyword);
+
+    let msgIndex = 0;
+    function sendNextUserMessage() {
+        if (msgIndex >= userMsgs.length) {
+            sendReply();
+            return;
+        }
+        characterMessages[charName].push({ sender: 'user', text: userMsgs[msgIndex] });
+        renderCharacterMessages();
+        msgIndex++;
+        setTimeout(sendNextUserMessage, 800);
+    }
+
+    function sendReply() {
+        let autoReply = null;
+        if (currentCaseId === 1) {
+            const replies = case1Replies[charName];
+            if (replies && replies[keyword]) autoReply = replies[keyword];
+        }
+        if (currentCaseId === 2) {
+            const replies = case2Replies[charName];
+            if (replies && replies[keyword]) autoReply = replies[keyword];
+        }
+        checkProgressUnlock(charName, keyword);
+
+        if (autoReply) {
+            if (Array.isArray(autoReply)) {
+                autoReply.forEach((reply, idx) => {
+                    setTimeout(() => {
+                        characterMessages[charName].push({ sender: 'character', text: reply });
+                        renderCharacterMessages();
+                        if (idx === autoReply.length - 1) {
+                            setTimeout(() => updateKeywordButtons(charName), 300);
+                        }
+                    }, 600 * (idx + 1));
+                });
+            } else {
+                setTimeout(() => {
+                    characterMessages[charName].push({ sender: 'character', text: autoReply });
+                    renderCharacterMessages();
+                    setTimeout(() => updateKeywordButtons(charName), 300);
+                }, 500);
+            }
+        } else {
+            setTimeout(() => {
+                characterMessages[charName].push({ sender: 'character', text: "我不太明白你在说什么..." });
+                renderCharacterMessages();
+                setTimeout(() => updateKeywordButtons(charName), 300);
+            }, 500);
+        }
+    }
+
+    sendNextUserMessage();
+}
+
+function updateKeywordButtons(characterName) {
+    const container = document.getElementById('keywordButtons');
+    if (!container) return;
+    const available = getAvailableKeywordsForCharacter(characterName);
+    if (available.length === 0) {
+        const data = getCaseData(currentCaseId);
+        if (!data) { container.innerHTML = '<div class="no-keyword-msg">好像没有什么可以聊的了。</div>'; return; }
+        const chars = data.characters || [];
+        let allKeywords = [];
+        for (let ch of chars) {
+            if (ch.name === characterName) { allKeywords = ch.keywords || []; break; }
+        }
+        const used = usedKeywords[characterName] || [];
+        if (allKeywords.length > 0 && used.length >= allKeywords.length) {
+            container.innerHTML = '<div class="no-keyword-msg">好像没有什么可以聊的了。</div>';
+        } else {
+            container.innerHTML = '<div class="no-keyword-msg">暂无已解锁的关键词</div>';
+        }
+        return;
+    }
+    container.innerHTML = available.map(kw =>
+        `<button class="keyword-btn" onclick="sendCharacterMessageByKeyword('${kw}')">${kw}</button>`
+    ).join('');
+}
+
+function closeCharacterDialog() {
+    document.getElementById('characterDialogMask').style.display = 'none';
+    currentCharacter = null;
+}
+
+// ============================================================
+//  交互弹窗
+// ============================================================
+function openModal(id) {
+    document.getElementById(id).classList.add('active');
+    if (id === 'diaryModal') { diaryIndex = 0; renderDiary(); }
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+}
+
+document.querySelectorAll('#jxzTabBar .tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+        document.querySelectorAll('#jxzTabBar .tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        document.querySelectorAll('#jxzModal .tab-content').forEach(c => c.classList.remove('active'));
+        document.getElementById(this.getAttribute('data-tab')).classList.add('active');
+    });
+});
+
+function loginArchive() {
+    const user = document.getElementById('archiveUser').value.trim();
+    const pwd = document.getElementById('archivePwd').value.trim();
+    const errDiv = document.getElementById('archiveLoginErr');
+    if (user === '111' && pwd === 'jinxiuzhongxue') {
+        archiveLoggedIn = true;
+        errDiv.style.display = 'none';
+        document.getElementById('archiveLoginPrompt').style.display = 'none';
+        document.getElementById('archiveSearchArea').style.display = 'block';
+    } else {
+        errDiv.style.display = 'block';
+    }
+}
+
+function searchStudent() {
+    const input = document.getElementById('studentSearchInput').value.trim();
+    const result = document.getElementById('studentResult');
+    if (!archiveLoggedIn) {
+        result.style.display = 'block';
+        result.innerHTML = '<div style="color:#b91c1c;">请先登录管理员账号</div>';
+        return;
+    }
+    const students = {
+        "许文超": "优秀毕业生，在校期间担任班长，学习成绩优异，乐于助人，热心同学。家庭住址：向阳小区8号楼3单元201。",
+        "苏筱岚": "舞蹈特长生，在校期间曾多次参与学校文艺演出，担任校舞蹈队主力成员。性格开朗，与同学关系融洽，但初二下学期后逐渐缺席排练及课程，后长期未到校，最终退学。家庭住址：少年路贸易公司路口3单元。"
+    };
+    if (students[input]) {
+        result.style.display = 'block';
+        result.innerHTML = `<div class="label">${input}</div><p>${students[input]}</p>`;
+    } else {
+        result.style.display = 'block';
+        result.innerHTML = `<div style="color:#b91c1c;">未找到该学生档案，请确认姓名是否正确</div>`;
+    }
+}
+
+document.querySelectorAll('#floorplanContainer .room').forEach(room => {
+    room.onclick = function() {
+        document.querySelectorAll('#floorplanContainer .room').forEach(r => r.classList.remove('active'));
+        this.classList.add('active');
+    };
+});
+
+const diaryPages = [
+    { date: "x年x月x日", body: "贱人让那个胖子来弄我，自己在门口数钱，我要杀了她，揪出她的舌头！！用酒瓶杂碎她的脑子！！" },
+    { date: "x年x月x日", body: "邓颖来了，突然下大雨没打伞，她以前来过我家跑来躲雨，我家有人在那个人喝醉了。贱人帮着酒鬼把她拖进屋里，她完了。" },
+    { date: "x年x月x日", body: "警察来学校找邓颖，问了好多人，没问我，因为我那天请假了，邓颖在我家厕所里，贱人说不处理她，我们都得完。" },
+    { date: "x年x月x日", body: "贱人把邓颖装进冰箱拉走了，和人说是批发冰棍去，冰箱里臭的要死，我吐了，贱人又打我。" },
+    { date: "x年x月x日", body: "舞蹈老师大贱货，怕人说她拿钱（收回扣），让我们自己去买演出服，没有不能参加，贱人听说用酒瓶打了我的后背，贱人还不去死！老师还不去死！！" },
+    { date: "x年x月x日", body: "明天彩排，我没有裙子，我在学校外面碰见了那恶心的胖子，围着学校转，我跟他走了，他给我买了那条裙子。" },
+    { date: "x年x月x日", body: "今天去他家，去他家的事我不告诉贱人，也不要他的钱，他每个礼拜去我家两次，省得贱人给我找其他的活。" },
+    { date: "x年x月x日", body: "我喜欢他，他是我的骑士。" },
+    { date: "x年x月x日", body: "他说他想收养我，要想办法让我摆脱贱人。" },
+    { date: "x年x月x日", body: "贱人说他已经来半年了，算信得过的老客户，可以把羊给他，我买了毒鼠强，我要杀了她。" },
+    { date: "x年x月x日", body: "贱人真的把羊给了他，他居然要了！他居然要了！！我恨他！！！" },
+    { date: "x年x月x日", body: "我偷偷跟着他去了莲花山。" },
+    { date: "x年x月x日", body: "他在看别人，那个小贱人穿着一条碎花裙。" },
+    { date: "x年x月x日", body: "他住院了，我把小贱人骗进了他住的旅馆，把她绑成了一只羊，等他。" }
+];
+
+function renderDiary() {
+    const page = diaryPages[diaryIndex];
+    if (page) {
+        document.getElementById('diaryPage').innerHTML = `<span class="diary-date">${page.date}</span><span class="diary-body">${page.body}</span>`;
+    } else {
+        document.getElementById('diaryPage').textContent = "日记内容缺失";
+    }
+    document.getElementById('diaryPageInfo').textContent = `${diaryIndex+1} / ${diaryPages.length}`;
+    document.getElementById('diaryPrev').disabled = diaryIndex === 0;
+    document.getElementById('diaryNext').disabled = diaryIndex === diaryPages.length - 1;
+}
+
+function diaryPrev() { if (diaryIndex > 0) { diaryIndex--; renderDiary(); } }
+function diaryNext() { if (diaryIndex < diaryPages.length - 1) { diaryIndex++; renderDiary(); } }
+
+window.openModal = openModal;
+window.closeModal = closeModal;
+window.loginArchive = loginArchive;
+window.searchStudent = searchStudent;
+window.diaryPrev = diaryPrev;
+window.diaryNext = diaryNext;
+
+// ============================================================
+//  短信系统
+// ============================================================
+let unreadCount = { luo: 0, fei: 0, tao: 0, langqiao: 0, xiaohaiyang: 0, lang: 0 };
+let triggerReplies = {
+    luo: { "账号": "干啥事呢还得用我账号", "游戏": "....谢谢昂，密码0527，借你用用吧" },
+    tao: { "账号": "骆队的账号？我也不太清楚" },
+    langqiao: { "账号": "大概率和费总有关吧，他们小情侣不都这样吗", "苏落盏": "你去搜搜少年宫女孩失踪案，或许会有线索。" },
+    admin: { "账号": "好的，管理员账号：111，密码：jinxiuzhongxue" }
+};
+let otherReplies = {
+    luo: ["休假中"], fei: ["^ ^"], tao: ["辛苦了"], langqiao: ["TT"], xiaohaiyang: ["我待会再去走访一下案发地"], lang: ["收到"]
+};
+let chatData = {
+    luo: { name: '骆闻舟', messages: [{ sender: 'luo', text: '休假中' }] },
+    fei: { name: '费渡', messages: [{ sender: 'fei', text: '给队里点了宵夜，注意查收' }] },
+    tao: { name: '陶然', messages: [{ sender: 'tao', text: '别加班太晚，注意安全' }] },
+    langqiao: { name: '郎乔', messages: [{ sender: 'langqiao', text: '我最近是不是又惹老大生气了TT他怎么又给我带香菜包子！！' }] },
+    xiaohaiyang: { name: '肖海洋', messages: [{ sender: 'xiaohaiyang', text: '那个跨省作案的诈骗团伙据点可能不止一个，小心' }] },
+    lang: { name: '摸鱼大队', messages: [{ sender: 'lang', text: '今天会议陶副队主持，要不要在下面开个团玩？' }] }
+};
+let currentContact = 'luo';
+
+function renderChat() {
+    const data = chatData[currentContact];
+    if (!data) return;
+    document.getElementById('currentChatName').innerText = data.name;
+    const container = document.getElementById('chatMessages');
+    container.innerHTML = '';
+    data.messages.forEach(msg => {
+        const bubble = document.createElement('div');
+        bubble.className = 'message-bubble' + (msg.sender === 'me' ? ' self' : '');
+        bubble.innerText = msg.text;
+        container.appendChild(bubble);
+    });
+    container.scrollTop = container.scrollHeight;
+}
+
+function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+    chatData[currentContact].messages.push({ sender: 'me', text });
+    renderChat();
+    input.value = '';
+    if (unreadCount[currentContact] > 0) { unreadCount[currentContact] = 0; updateUnreadBadges(); }
+    const langReplies = ["支持", "来来来", "好啊", "可惜骆队和费总二人游去了"];
+    let specificReply = null;
+    if (triggerReplies[currentContact]) {
+        for (let [keyword, reply] of Object.entries(triggerReplies[currentContact])) {
+            if (text.includes(keyword)) { specificReply = reply; break; }
+        }
+    }
+    if (currentContact === 'lang') {
+        const count = Math.floor(Math.random() * 3) + 3;
+        const shuffled = [...langReplies];
+        for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
+        const selected = shuffled.slice(0, count);
+        selected.forEach((reply, idx) => {
+            setTimeout(() => { chatData[currentContact].messages.push({ sender: currentContact, text: reply }); renderChat(); }, 500 * (idx + 1));
+        });
+        return;
+    }
+    if (specificReply) {
+        setTimeout(() => { chatData[currentContact].messages.push({ sender: currentContact, text: specificReply }); renderChat(); }, 800);
+    } else {
+        const replies = otherReplies[currentContact] || ["嗯嗯", "好的", "收到"];
+        const randomReply = replies[Math.floor(Math.random() * replies.length)];
+        setTimeout(() => { chatData[currentContact].messages.push({ sender: currentContact, text: randomReply }); renderChat(); }, 800);
+    }
+}
+
+function updateGlobalUnreadBadge() {
+    const total = Object.values(unreadCount).reduce((a, b) => a + b, 0);
+    const btn = document.getElementById('openSmsBtn');
+    if (!btn) return;
+    const existing = btn.querySelector('.global-unread-badge');
+    if (existing) existing.remove();
+    if (total > 0) {
+        const badge = document.createElement('span');
+        badge.className = 'global-unread-badge';
+        badge.innerText = total > 99 ? '99+' : total;
+        btn.appendChild(badge);
+    }
+}
+
+function updateUnreadBadges() {
+    document.querySelectorAll('.contact-item').forEach(el => {
+        const contact = el.getAttribute('data-contact');
+        if (!contact) return;
+        const count = unreadCount[contact] || 0;
+        const existing = el.querySelector('.unread-badge');
+        if (existing) existing.remove();
+        if (count > 0) {
+            const badge = document.createElement('span');
+            badge.className = 'unread-badge';
+            badge.innerText = count > 99 ? '99+' : count;
+            el.appendChild(badge);
+        }
+    });
+    updateGlobalUnreadBadge();
+}
+
+// ============================================================
+//  添加联系人 - 使用自定义弹窗（适配线上环境）
+// ============================================================
+document.getElementById('addContactBtn').onclick = function() {
+    showAddContactDialog();
+};
+
+function showAddContactDialog() {
+    // 创建遮罩
+    var mask = document.createElement('div');
+    mask.style.position = 'fixed';
+    mask.style.top = '0';
+    mask.style.left = '0';
+    mask.style.width = '100%';
+    mask.style.height = '100%';
+    mask.style.background = 'rgba(0,0,0,0.5)';
+    mask.style.zIndex = '9999';
+    mask.style.display = 'flex';
+    mask.style.alignItems = 'center';
+    mask.style.justifyContent = 'center';
+
+    // 创建弹窗
+    var dialog = document.createElement('div');
+    dialog.style.background = '#fff';
+    dialog.style.borderRadius = '16px';
+    dialog.style.padding = '24px';
+    dialog.style.maxWidth = '400px';
+    dialog.style.width = '90%';
+    dialog.style.boxShadow = '0 8px 32px rgba(0,0,0,0.3)';
+
+    dialog.innerHTML = `
+        <h3 style="margin-bottom:12px;color:#0F3875;">添加联系人</h3>
+        <p style="font-size:0.85rem;color:#666;margin-bottom:12px;">请输入要添加的联系人姓名或电话号码</p>
+        <input id="addContactInput" type="text" placeholder="" style="width:100%;padding:10px 14px;border:1px solid #bdc9db;border-radius:30px;font-size:0.9rem;margin-bottom:12px;">
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+            <button id="addContactCancel" style="background:#e8edf5;border:none;padding:8px 20px;border-radius:30px;cursor:pointer;font-size:0.85rem;">取消</button>
+            <button id="addContactConfirm" style="background:#0F3875;color:#fff;border:none;padding:8px 20px;border-radius:30px;cursor:pointer;font-size:0.85rem;">添加</button>
+        </div>
+    `;
+
+    mask.appendChild(dialog);
+    document.body.appendChild(mask);
+
+    var input = document.getElementById('addContactInput');
+
+    function closeDialog() {
+        if (mask.parentNode) mask.parentNode.removeChild(mask);
+    }
+
+    function confirmAdd() {
+        var value = input.value.trim();
+        if (!value) {
+            alert('请输入联系人姓名或电话号码');
+            return;
+        }
+
+        // 检查是否是锦绣中学管理老师
+        if (value === '010-8888-6666') {
+            if (chatData['admin']) {
+                alert('该联系人已存在');
+                closeDialog();
+                return;
+            }
+            chatData['admin'] = {
+                name: '锦绣中学管理老师',
+                messages: [{ sender: 'admin', text: '你好，我是锦绣中学的管理员，请问有什么可以帮助您的？' }]
+            };
+            otherReplies['admin'] = ["请问有什么需要帮助的吗？", "好的，收到", "请稍等"];
+            var contactList = document.getElementById('contactList');
+            var newContact = document.createElement('div');
+            newContact.className = 'contact-item';
+            newContact.setAttribute('data-contact', 'admin');
+            newContact.innerHTML = '<div class="contact-name">锦绣中学管理老师</div>';
+            contactList.insertBefore(newContact, document.getElementById('addContactBtn'));
+            newContact.onclick = function() {
+                document.querySelectorAll('.contact-item').forEach(function(c) { c.classList.remove('active'); });
+                this.classList.add('active');
+                currentContact = 'admin';
+                renderChat();
+                if (unreadCount['admin'] > 0) { unreadCount['admin'] = 0;
+                    updateUnreadBadges(); }
+            };
+            alert('已添加「锦绣中学管理老师」');
+            closeDialog();
+            return;
+        }
+
+        // 普通联系人
+        if (chatData[value]) {
+            alert('该联系人已存在');
+            closeDialog();
+            return;
+        }
+        chatData[value] = {
+            name: value,
+            messages: [{ sender: value, text: '你好，我是' + value + '，请问有什么事？' }]
+        };
+        otherReplies[value] = ["嗯嗯", "好的", "收到", "明白了"];
+        var contactList = document.getElementById('contactList');
+        var newContact = document.createElement('div');
+        newContact.className = 'contact-item';
+        newContact.setAttribute('data-contact', value);
+        newContact.innerHTML = '<div class="contact-name">' + value + '</div>';
+        contactList.insertBefore(newContact, document.getElementById('addContactBtn'));
+        newContact.onclick = function() {
+            document.querySelectorAll('.contact-item').forEach(function(c) { c.classList.remove('active'); });
+            this.classList.add('active');
+            currentContact = value;
+            renderChat();
+            if (unreadCount[value] > 0) { unreadCount[value] = 0;
+                updateUnreadBadges(); }
+        };
+        alert('已添加联系人「' + value + '」');
+        closeDialog();
+    }
+
+    document.getElementById('addContactCancel').onclick = closeDialog;
+    document.getElementById('addContactConfirm').onclick = confirmAdd;
+
+    // 回车确认
+    input.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            confirmAdd();
+        }
+    });
+
+    // 点击遮罩外部关闭
+    mask.addEventListener('click', function(e) {
+        if (e.target === mask) closeDialog();
+    });
+
+    // 聚焦输入框
+    setTimeout(function() { input.focus(); }, 100);
+}
+
+function removeAdminContact() {
+    if (chatData['admin']) {
+        delete chatData['admin'];
+        delete triggerReplies['admin'];
+        delete otherReplies['admin'];
+        var items = document.querySelectorAll('.contact-item');
+        for (var i = 0; i < items.length; i++) {
+            if (items[i].getAttribute('data-contact') === 'admin') {
+                items[i].remove();
+                break;
+            }
+        }
+        if (currentContact === 'admin') {
+            currentContact = 'luo';
+            document.querySelectorAll('.contact-item').forEach(function(c) { c.classList.remove('active'); });
+            var luoItem = document.querySelector('.contact-item[data-contact="luo"]');
+            if (luoItem) luoItem.classList.add('active');
+            renderChat();
+        }
+    }
+}
+
+var origRenderHistory = renderHistory;
+renderHistory = function(cid) {
+    origRenderHistory(cid);
+    if (cid === 2 && localStorage.getItem('case_passed_2') === 'true') {
+        removeAdminContact();
+    }
+};
+
+document.getElementById('sendBtn').onclick = sendMessage;
+document.getElementById('chatInput').addEventListener('keypress', function(e) { if (e.key === 'Enter') sendMessage(); });
+
+document.querySelectorAll('.contact-item').forEach(function(el) {
+    var contactId = el.getAttribute('data-contact');
+    if (!contactId || contactId === 'addContactBtn') return;
+    el.onclick = function() {
+        document.querySelectorAll('.contact-item').forEach(function(c) { c.classList.remove('active'); });
+        this.classList.add('active');
+        currentContact = contactId;
+        renderChat();
+        if (unreadCount[contactId] > 0) { unreadCount[contactId] = 0;
+            updateUnreadBadges(); }
+    };
+});
+
+var smsFloat = document.getElementById('smsFloat');
+var dragHandle = document.getElementById('smsDragHandle');
+var isDragging = false,
+    dragX = 0,
+    dragY = 0;
+dragHandle.addEventListener('mousedown', function(e) {
+    if (e.target.closest('.sms-close')) return;
+    isDragging = true;
+    dragX = e.clientX - smsFloat.offsetLeft;
+    dragY = e.clientY - smsFloat.offsetTop;
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+});
+
+function onMouseMove(e) {
+    if (!isDragging) return;
+    var left = e.clientX - dragX,
+        top = e.clientY - dragY;
+    left = Math.max(0, Math.min(window.innerWidth - smsFloat.offsetWidth, left));
+    top = Math.max(0, Math.min(window.innerHeight - smsFloat.offsetHeight, top));
+    smsFloat.style.left = left + 'px';
+    smsFloat.style.right = 'auto';
+    smsFloat.style.top = top + 'px';
+}
+
+function onMouseUp() {
+    isDragging = false;
+    document.removeEventListener('mousemove', onMouseMove);
+    document.removeEventListener('mouseup', onMouseUp);
+}
+
+document.getElementById('closeSms').onclick = function() { smsFloat.style.display = 'none'; };
+document.getElementById('openSmsBtn').onclick = function() { smsFloat.style.display = 'flex'; };
+
+// ============================================================
+//  删除存档
+// ============================================================
+document.getElementById('deleteAllSaveBtn').onclick = function() {
+    if (!confirm('确认删除所有存档数据？此操作不可恢复！')) return;
+    for (var i = 1; i <= 5; i++) {
+        localStorage.removeItem('case_unlocked_' + i);
+        localStorage.removeItem('case_passed_' + i);
+    }
+    localStorage.removeItem('unlocked_characters');
+    localStorage.removeItem('first_login');
+    localStorage.removeItem('luo_pwd_updated');
+    unlockedKeywords = {};
+    unlockedCharacters.clear();
+    usedKeywords = {};
+    case1Progress = {
+        wangxiujuan: { zhaohaochang: false, zhaofengnian: false },
+        zhangdonglai: { zhitichongtu: false, xinshouji: false, lingdai: false, chengguang: false },
+        maxiaowei: { hezhongyi: false, anfa: false, xinshouji2: false },
+        zhaoyulong: { hezhongyi2: false, xie: false, xinshouji3: false },
+        zhaohaochang2: { shuangzi: false, wangxiujuan2: false, chenyuan: false, jiankong: false, fengqing: false, zhenxiang: false },
+        zhangting: { hezhongyi3: false },
+        cuiying: { chenyuan: false }
+    };
+    case2Progress = {
+        guoheng: { lianhuashan: false, qutong: false, wuguangchuan: false },
+        xuwenchao: { suxiaolan: false, wuguangchuan2: false, che: false, shaoniangong: false, xiangyang: false, suluozhan: false },
+        suluozhan: { shaoniangong2: false, qianming: false, wuguangchuan3: false, xuwenchao2: false, luyin: false }
+    };
+    renderCharacterListForCase();
+    renderCaseList();
+    alert('所有存档已删除');
+    backToList();
+};
+
+document.getElementById('backToListBtn').onclick = backToList;
+
+document.querySelectorAll('.nav-item').forEach(function(nav) {
+    nav.onclick = function() {
+        document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+        this.classList.add('active');
+        var moduleId = this.getAttribute('data-module');
+        var map = { caseDetail: 'moduleCaseDetail', evidence: 'moduleEvidence', character: 'moduleCharacter', quiz: 'moduleQuiz' };
+        document.querySelectorAll('.module-container').forEach(function(mod) { mod.classList.remove('active'); });
+        document.getElementById(map[moduleId]).classList.add('active');
+        if (moduleId === 'quiz') updateQuizLockState();
+    };
+});
+
+window.sendCharacterMessageByKeyword = sendCharacterMessageByKeyword;
+window.closeCharacterDialog = closeCharacterDialog;
+window.openCharacterDialog = openCharacterDialog;
+
+// ============================================================
+//  初始化
+// ============================================================
+renderChat();
+updateGlobalUnreadBadge();
+console.log('燕城市公安总局案卷管理系统已加载');
+console.log('提示：骆闻舟密码在第1案完成后自动修改为 feidu0731');
+</script>
+</body>
+</html>
